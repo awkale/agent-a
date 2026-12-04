@@ -1,0 +1,106 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+/**
+ * The Contentful source's Client and Photo reads (used by the homepage), with
+ * the Contentful SDK replaced by a fake Delivery API (the only external boundary).
+ */
+const getEntries = vi.fn()
+vi.mock('contentful', () => ({
+  createClient: () => ({ withoutUnresolvableLinks: { getEntries } }),
+}))
+
+const { createContentfulSource } = await import('../../src/lib/content/contentful')
+const source = createContentfulSource({
+  spaceId: 'space',
+  accessToken: 'token',
+})
+
+/** The error the SDK throws for a `content_type` the space does not have yet. */
+function unknownContentTypeError(): Error {
+  const error = new Error(
+    JSON.stringify({
+      status: 400,
+      details: { errors: [{ name: 'unknownContentType', value: 'DOESNOTEXIST' }] },
+    })
+  )
+  error.name = 'InvalidQuery'
+  return error
+}
+
+function imageAsset(id: string, width = 800, height = 400) {
+  return {
+    sys: { id },
+    fields: {
+      title: `${id} title`,
+      description: `${id} description`,
+      file: {
+        url: `//images.ctfassets.net/space/${id}/logo.png`,
+        contentType: 'image/png',
+        details: { image: { width, height } },
+      },
+    },
+  }
+}
+
+describe('Contentful Clients', () => {
+  beforeEach(() => {
+    getEntries.mockReset()
+  })
+
+  it('reads no Clients, rather than failing, before the content type exists', async () => {
+    getEntries.mockRejectedValue(unknownContentTypeError())
+    await expect(source.getClients()).resolves.toEqual([])
+  })
+
+  it('still fails the build on any other Contentful error', async () => {
+    getEntries.mockRejectedValue(new Error('401 Unauthorized'))
+    await expect(source.getClients()).rejects.toThrow('401 Unauthorized')
+  })
+
+  it('maps name, logo-wall setting and logo, with the Client name as alt text', async () => {
+    getEntries.mockResolvedValue({
+      items: [
+        { sys: { id: 'c1' }, fields: { name: 'Northwind', showOnLogoWall: true, logo: imageAsset('nw') } },
+        { sys: { id: 'c2' }, fields: { name: 'Acme' } },
+      ],
+    })
+    expect(await source.getClients()).toEqual([
+      {
+        id: 'c1',
+        name: 'Northwind',
+        showOnLogoWall: true,
+        logo: {
+          url: 'https://images.ctfassets.net/space/nw/logo.png?w=400&fm=webp&q=80',
+          alt: 'Northwind',
+          width: 400,
+          height: 200,
+        },
+      },
+      { id: 'c2', name: 'Acme', showOnLogoWall: false },
+    ])
+  })
+})
+
+describe('Contentful Photos', () => {
+  beforeEach(() => {
+    getEntries.mockReset()
+  })
+
+  it('reads no Photos, rather than failing, before the content type exists', async () => {
+    getEntries.mockRejectedValue(unknownContentTypeError())
+    await expect(source.getPhotos()).resolves.toEqual([])
+  })
+
+  it('maps Photos, skipping any without alt text or image', async () => {
+    getEntries.mockResolvedValue({
+      items: [
+        { sys: { id: 'p1' }, fields: { image: imageAsset('a', 1200, 800), alt: 'A street', kind: 'atmosphere' } },
+        { sys: { id: 'p2' }, fields: { image: imageAsset('b'), alt: ' ', kind: 'studio' } },
+        { sys: { id: 'p3' }, fields: { alt: 'No image', kind: 'studio' } },
+      ],
+    })
+    const photos = await source.getPhotos()
+    expect(photos.map((p) => p.id)).toEqual(['p1'])
+    expect(photos[0]).toMatchObject({ alt: 'A street', kind: 'atmosphere', width: 1200, height: 800 })
+  })
+})
