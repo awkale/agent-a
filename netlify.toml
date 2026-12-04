@@ -1,5 +1,51 @@
-# Node version comes from .nvmrc.
-# CONTENTFUL_SPACE_ID and CONTENTFUL_ACCESS_TOKEN are set in the Netlify UI.
+# Netlify settings for agent-a-ny.com. Everything that can live in code lives here.
+# Not here (set in the Netlify UI): CONTENTFUL_SPACE_ID and CONTENTFUL_ACCESS_TOKEN
+# (secrets), form detection, and the contact form's email notification.
+
 [build]
 command = "bun run build"
 publish = "dist"
+
+[build.environment]
+# Astro 7 needs Node 22; keep in step with .nvmrc.
+NODE_VERSION = "22"
+
+# Legacy Gatsby URLs: keep old bookmarks and search results working.
+[[redirects]]
+from = "/what-we-do"
+to = "/approach/"
+status = 301
+
+[[redirects]]
+from = "/what-we-do/"
+to = "/approach/"
+status = 301
+
+[[redirects]]
+from = "/agents"
+to = "/team/"
+status = 301
+
+[[redirects]]
+from = "/agents/"
+to = "/team/"
+status = 301
+
+[[headers]]
+for = "/*"
+[headers.values]
+X-Content-Type-Options = "nosniff"
+X-Frame-Options = "DENY"
+Referrer-Policy = "strict-origin-when-cross-origin"
+Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+# Astro's hashed build assets and self-hosted fonts never change in place.
+[[headers]]
+for = "/_astro/*"
+[headers.values]
+Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+for = "/fonts/*"
+[headers.values]
+Cache-Control = "public, max-age=31536000, immutable"
