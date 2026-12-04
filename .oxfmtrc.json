@@ -10,5 +10,14 @@
     "stylesheet": "./src/styles/global.css"
   },
   "experimentalSortPackageJson": false,
-  "ignorePatterns": ["node_modules", "dist", ".astro", "coverage", "package-lock.json", "**/*.md", "**/*.astro"]
+  "ignorePatterns": [
+    "node_modules",
+    "dist",
+    ".astro",
+    "coverage",
+    "package-lock.json",
+    "**/*.md",
+    "**/*.astro",
+    ".claude"
+  ]
 }

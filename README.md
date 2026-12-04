@@ -6,17 +6,17 @@ The site for [agent-a-ny.com](https://www.agent-a-ny.com): Astro (static), Tailw
 
 ## Setup
 
-Node version is in `.nvmrc` (`nvm use`). Then `npm install`.
+Node version is in `.nvmrc` (`nvm use`). Then `bun install`.
 
 ## Commands
 
 | Command                  | What it does                                                         |
 | ------------------------ | -------------------------------------------------------------------- |
-| `npm run dev`            | Dev server. Needs Contentful env vars, or `CONTENT_SOURCE=fixtures`. |
-| `npm run build`          | Build to `dist/` from Contentful (what Netlify runs).                |
-| `npm run build:fixtures` | Build from fixture content, no credentials needed.                   |
-| `npm test`               | Build with fixtures, then run every test (Vitest).                   |
-| `npm run check`          | Type-check `.astro` and `.ts` files.                                 |
+| `bun run dev`            | Dev server. Needs Contentful env vars, or `CONTENT_SOURCE=fixtures`. |
+| `bun run build`          | Build to `dist/` from Contentful (what Netlify runs).                |
+| `bun run build:fixtures` | Build from fixture content, no credentials needed.                   |
+| `bun run test`               | Build with fixtures, then run every test (Vitest).                   |
+| `bun run check`          | Type-check `.astro` and `.ts` files.                                 |
 
 ## Content
 
