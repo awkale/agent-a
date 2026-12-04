@@ -71,3 +71,6 @@ yarn-error.log
 
 # Local Netlify folder
 .netlify
+
+# Claude Code local worktrees
+.claude/worktrees/

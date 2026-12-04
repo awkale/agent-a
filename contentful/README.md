@@ -16,7 +16,7 @@ Set them in your shell only. Never put them in a committed file.
 export CONTENTFUL_SPACE_ID=xxxxxxxx
 export CONTENTFUL_MANAGEMENT_TOKEN=CFPAT-xxxxxxxx
 export CONTENTFUL_ENVIRONMENT=master   # optional; defaults to master
-npm install
+bun install
 ```
 
 The scripts assume the space's default locale is `en-US`.
@@ -26,7 +26,7 @@ Try it first in a sandbox environment if you like: create one in Contentful (Set
 ## 1. Create the content types
 
 ```sh
-npm run contentful:types
+bun run contentful:types
 ```
 
 This runs `0001-create-client.cjs`, `0002-create-case-study.cjs`, then `0003-create-photo.cjs`. Each one prints its plan and asks you to confirm before it changes anything. Run this once: a second run stops with an error because the types already exist, and nothing is changed.
@@ -40,7 +40,7 @@ npx contentful-migration --space-id "$CONTENTFUL_SPACE_ID" --environment-id "${C
 ## 2. Dry run the content migration
 
 ```sh
-npm run contentful:migrate-work
+bun run contentful:migrate-work
 ```
 
 This only reads from the space. It prints every logo asset, Client and Case Study it would create, any Work entries it skips (unpublished ones), and warnings. Check that:
@@ -51,15 +51,15 @@ This only reads from the space. It prints every logo asset, Client and Case Stud
 To see the output without credentials, run it against a space export (or the sample fixture):
 
 ```sh
-npm run contentful:migrate-work -- --export contentful/migrate-work/fixtures/work-export.json
+bun run contentful:migrate-work --export contentful/migrate-work/fixtures/work-export.json
 # or, with a real export made by `npx contentful-cli space export`:
-npm run contentful:migrate-work -- --export path/to/export.json
+bun run contentful:migrate-work --export path/to/export.json
 ```
 
 ## 3. Real run
 
 ```sh
-npm run contentful:migrate-work -- --apply
+bun run contentful:migrate-work --apply
 ```
 
 This creates and publishes, in order: the 18 logo assets, the Clients, then one Case Study per published Work entry. IDs are fixed (`clientLogo-<name>`, `client-<name>`, `caseStudy-<work entry id>`), so you can trace every Case Study back to its Work entry.
@@ -87,4 +87,4 @@ Run the dry run again (step 2). It should say "Nothing to create". Running `--ap
 
 ## Tests
 
-`npm test` runs the transform and planning tests (`migrate-work/*.test.ts`). They use fixtures only and need no credentials.
+`bun run test` runs the transform and planning tests (`migrate-work/*.test.ts`). They use fixtures only and need no credentials.

@@ -1,5 +1,5 @@
 # Node version comes from .nvmrc.
 # CONTENTFUL_SPACE_ID and CONTENTFUL_ACCESS_TOKEN are set in the Netlify UI.
 [build]
-command = "npm run build"
+command = "bun run build"
 publish = "dist"

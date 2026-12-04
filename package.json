@@ -19,7 +19,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "contentful:types": "for f in contentful/content-types/*.cjs; do contentful-migration --space-id \"$CONTENTFUL_SPACE_ID\" --environment-id \"${CONTENTFUL_ENVIRONMENT:-master}\" --access-token \"$CONTENTFUL_MANAGEMENT_TOKEN\" \"$f\" || exit 1; done",
-    "contentful:migrate-work": "tsx contentful/migrate-work/migrate.ts",
+    "contentful:migrate-work": "bun contentful/migrate-work/migrate.ts",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
     "format": "oxfmt",
@@ -44,7 +44,6 @@
     "contentful-migration": "^4.32.0",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
-    "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }

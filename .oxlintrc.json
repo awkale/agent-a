@@ -536,7 +536,15 @@
     "react-hooks/exhaustive-deps": "warn",
     "react-hooks/rules-of-hooks": "error"
   },
-  "ignorePatterns": ["node_modules/**/*", "dist/**/*", ".astro/**/*", "coverage/**/*", "**/*.css", "**/*.svg"],
+  "ignorePatterns": [
+    "node_modules/**/*",
+    "dist/**/*",
+    ".astro/**/*",
+    "coverage/**/*",
+    "**/*.css",
+    "**/*.svg",
+    ".claude/**/*"
+  ],
   "overrides": [
     {
       "files": ["**/*.ts", "**/*.tsx"],
