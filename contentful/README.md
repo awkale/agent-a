@@ -26,7 +26,7 @@ Try it first in a sandbox environment if you like: create one in Contentful (Set
 ## 1. Create the content types
 
 ```sh
-bun run contentful:types
+bun run contentful:types              # every script, in order; add --from 0005 to start part-way
 ```
 
 This runs every script in `content-types/` in order: `0001-create-client.cjs`, `0002-create-case-study.cjs`, `0003-create-photo.cjs`, `0004-create-testimonial.cjs`, `0005-add-photo-placement.cjs`, then `0006-add-agent-headshot-alt.cjs`. Each one prints its plan and asks you to confirm before it changes anything. Run this once, on a space that has none of them: a second run stops with an error at the first script already applied, and nothing is changed. On a space where some are already applied, run the remaining scripts one by one as shown below.
@@ -34,13 +34,13 @@ This runs every script in `content-types/` in order: `0001-create-client.cjs`, `
 `0003-create-photo.cjs` (AWK-98) creates the `photo` type (image, alt, kind studio/atmosphere, optional credit name and link; the usage rules are in the field help text) and adds an optional `headerPhoto` link to the existing `process` (Pillar) type. If 0001 and 0002 are already applied, run it on its own:
 
 ```sh
-npx contentful-migration --space-id "$CONTENTFUL_SPACE_ID" --environment-id "${CONTENTFUL_ENVIRONMENT:-master}" --access-token "$CONTENTFUL_MANAGEMENT_TOKEN" contentful/content-types/0003-create-photo.cjs
+bun run contentful:types --from 0003
 ```
 
 `0004-create-testimonial.cjs` (AWK-101) creates the `testimonial` type: quote, person's name and role (all required), a required Client and an optional Case Study. The homepage shows Testimonials only once at least three are published. Until the type exists, the site builds with no Testimonials section. If 0001 to 0003 are already applied, run it on its own the same way:
 
 ```sh
-npx contentful-migration --space-id "$CONTENTFUL_SPACE_ID" --environment-id "${CONTENTFUL_ENVIRONMENT:-master}" --access-token "$CONTENTFUL_MANAGEMENT_TOKEN" contentful/content-types/0004-create-testimonial.cjs
+bun run contentful:types --from 0004
 ```
 
 `0005-add-photo-placement.cjs` adds two fields to the existing `photo` type: **Homepage placement** (`hero`, `sectionBreak`, `letsTalk` or `none`; new Photos default to `none`) and an optional **Placement order** number. The homepage shows the `hero` Photos in its top grid (up to 3), the `sectionBreak` Photos as full-width breaks (up to 2) and the first `letsTalk` Photo beside the "Let’s talk" call to action, each ordered by placement order, then oldest upload first. Photos without a placement (including every Photo created before this script) are not on the homepage, so set a placement on the Photos you want there after running it. Pillar header Photos are unaffected: they stay linked from the Pillar.
@@ -50,8 +50,7 @@ npx contentful-migration --space-id "$CONTENTFUL_SPACE_ID" --environment-id "${C
 If 0001 to 0004 are already applied, run each new script on its own, in order:
 
 ```sh
-npx contentful-migration --space-id "$CONTENTFUL_SPACE_ID" --environment-id "${CONTENTFUL_ENVIRONMENT:-master}" --access-token "$CONTENTFUL_MANAGEMENT_TOKEN" contentful/content-types/0005-add-photo-placement.cjs
-npx contentful-migration --space-id "$CONTENTFUL_SPACE_ID" --environment-id "${CONTENTFUL_ENVIRONMENT:-master}" --access-token "$CONTENTFUL_MANAGEMENT_TOKEN" contentful/content-types/0006-add-agent-headshot-alt.cjs
+bun run contentful:types --from 0005
 ```
 
 Until 0005 is applied, no Photo has a placement, so the homepage builds without hero, break and "Let’s talk" Photos. Until 0006 is applied, headshot alt text falls back to the asset description, then "<name>, headshot".

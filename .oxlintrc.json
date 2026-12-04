@@ -579,7 +579,7 @@
       }
     },
     {
-      "files": ["contentful/migrate-work/migrate.ts"],
+      "files": ["contentful/migrate-work/migrate.ts", "contentful/content-types/run.ts"],
       "rules": {
         "no-console": "off",
         "no-await-in-loop": "off"
