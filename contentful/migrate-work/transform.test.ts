@@ -94,6 +94,16 @@ describe('planMigration', () => {
     expect(plan.caseStudies).toHaveLength(1)
   })
 
+  it('titles a Case Study "<Client>: <category>" by default, for editors to rewrite', () => {
+    const plan = planMigration(input({ works: [work({ id: 'w1', clientName: 'Etsy', category: 'Brand Strategy' })] }))
+
+    expect(plan.caseStudies[0]).toMatchObject({
+      title: 'Etsy: Brand Strategy',
+      slug: 'etsy-brand-strategy',
+      capabilities: ['Brand Strategy'],
+    })
+  })
+
   it('maps description to summary, examples to gallery and category to a capability', () => {
     const plan = planMigration(
       input({
@@ -114,7 +124,7 @@ describe('planMigration', () => {
       {
         id: 'caseStudy-3xYzWork',
         sourceWorkId: '3xYzWork',
-        title: 'Brand Identity',
+        title: 'Dogfish Head: Brand Identity',
         slug: 'dogfish-head-brand-identity',
         clientId: 'client-dogfish-head',
         summary: 'Off-centered ales for off-centered people.',
@@ -143,9 +153,9 @@ describe('planMigration', () => {
       input({ works: [work({ id: 'w1', clientName: 'Coty', category: 'Innovation', description: '  ' })] })
     )
 
-    expect(plan.caseStudies[0].summary).toBe('Innovation')
+    expect(plan.caseStudies[0].summary).toBe('Coty: Innovation')
     expect(plan.warnings).toEqual([
-      'Work w1 (Coty) has no description; summary set to "Innovation". Edit it in Contentful.',
+      'Work w1 (Coty) has no description; summary set to "Coty: Innovation". Edit it in Contentful.',
     ])
   })
 

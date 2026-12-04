@@ -34,9 +34,23 @@ function recorder(props: Calls, special: Record<string, (...args: never[]) => un
   return self
 }
 
+/** A `transformEntries` call, kept so tests can run its transform on sample entries. */
+export interface RecordedTransform {
+  contentType: string
+  from: string[]
+  to: string[]
+  shouldPublish?: boolean | 'preserve'
+  transformEntryForLocale: (
+    fromFields: Record<string, Record<string, unknown> | undefined>,
+    locale: string,
+    entry: { id: string }
+  ) => unknown
+}
+
 /** Records what a contentful-migration script asks for, without a space. */
 export function recordMigration() {
   const types: Record<string, RecordedType> = {}
+  const transforms: RecordedTransform[] = []
   const contentType = (id: string, created: boolean) => {
     const type: RecordedType = {
       id,
@@ -60,6 +74,9 @@ export function recordMigration() {
   const migration = {
     createContentType: (id: string) => contentType(id, true),
     editContentType: (id: string) => contentType(id, false),
+    transformEntries: (config: RecordedTransform) => {
+      transforms.push(config)
+    },
   }
-  return { migration, types }
+  return { migration, types, transforms }
 }

@@ -168,8 +168,9 @@ export function planMigration(input: MigrationInput): MigrationPlan {
 
     const client = clientsByKey.get(nameKey(w.clientName))!
     const category = w.category?.trim() || undefined
-    const title = category ?? client.name
-    const baseSlug = title === client.name ? slugify(client.name) : slugify(`${client.name} ${title}`)
+    // A placeholder title that says whose work it is; editors rewrite it after migrating.
+    const title = category ? `${client.name}: ${category}` : client.name
+    const baseSlug = slugify(category ? `${client.name} ${category}` : client.name)
     let summary = w.description?.trim() ?? ''
     if (!summary) {
       summary = title

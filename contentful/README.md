@@ -1,8 +1,8 @@
 # Contentful: Client and Case Study migration (AWK-94)
 
-Adds the `client` and `caseStudy` content types next to the old ones, then copies the old Work entries and the 18 Client logos into them. The old `work`, `agents` and `process` types and entries are not changed, so the Gatsby site keeps working.
+Adds the `client` and `caseStudy` content types next to the old ones, then copies the old Work entries and the 18 Client logos into them. The old `work` type and its entries are not changed. The old `agents` and `process` types only gain new optional or seeded fields (0003 and 0006, additive), so the Gatsby site keeps working.
 
-- `content-types/`: contentful-migration scripts that create the two content types.
+- `content-types/`: contentful-migration scripts that create the new content types and add fields to existing ones.
 - `migrate-work/`: the content migration. `transform.ts` is the pure planner (unit tested), `space.ts` reads a space export or the live space into its input, `migrate.ts` is the writer, `logos/` holds the 18 logo files plus `logos.json`, which names each logo's Client.
 
 ## What you need
@@ -29,7 +29,7 @@ Try it first in a sandbox environment if you like: create one in Contentful (Set
 bun run contentful:types
 ```
 
-This runs `0001-create-client.cjs`, `0002-create-case-study.cjs`, `0003-create-photo.cjs`, then `0004-create-testimonial.cjs`. Each one prints its plan and asks you to confirm before it changes anything. Run this once: a second run stops with an error because the types already exist, and nothing is changed.
+This runs every script in `content-types/` in order: `0001-create-client.cjs`, `0002-create-case-study.cjs`, `0003-create-photo.cjs`, `0004-create-testimonial.cjs`, `0005-add-photo-placement.cjs`, then `0006-add-agent-headshot-alt.cjs`. Each one prints its plan and asks you to confirm before it changes anything. Run this once, on a space that has none of them: a second run stops with an error at the first script already applied, and nothing is changed. On a space where some are already applied, run the remaining scripts one by one as shown below.
 
 `0003-create-photo.cjs` (AWK-98) creates the `photo` type (image, alt, kind studio/atmosphere, optional credit name and link; the usage rules are in the field help text) and adds an optional `headerPhoto` link to the existing `process` (Pillar) type. If 0001 and 0002 are already applied, run it on its own:
 
@@ -42,6 +42,19 @@ npx contentful-migration --space-id "$CONTENTFUL_SPACE_ID" --environment-id "${C
 ```sh
 npx contentful-migration --space-id "$CONTENTFUL_SPACE_ID" --environment-id "${CONTENTFUL_ENVIRONMENT:-master}" --access-token "$CONTENTFUL_MANAGEMENT_TOKEN" contentful/content-types/0004-create-testimonial.cjs
 ```
+
+`0005-add-photo-placement.cjs` adds two fields to the existing `photo` type: **Homepage placement** (`hero`, `sectionBreak`, `letsTalk` or `none`; new Photos default to `none`) and an optional **Placement order** number. The homepage shows the `hero` Photos in its top grid (up to 3), the `sectionBreak` Photos as full-width breaks (up to 2) and the first `letsTalk` Photo beside the "Let’s talk" call to action, each ordered by placement order, then oldest upload first. Photos without a placement (including every Photo created before this script) are not on the homepage, so set a placement on the Photos you want there after running it. Pillar header Photos are unaffected: they stay linked from the Pillar.
+
+`0006-add-agent-headshot-alt.cjs` adds a required **Headshot alt text** field to the existing `agents` type and fills it in on every existing Agent: from the headshot asset’s description if it has one, otherwise "<first name> <last name>, headshot". Published Agents stay published. Review the seeded text afterwards and rewrite any that only say "headshot". **This edits a content type the live Gatsby site reads.** The change is additive (a new field; nothing renamed or removed), and Gatsby ignores fields it does not query, so the live site keeps working. Try it in a sandbox environment first if you want to be sure.
+
+If 0001 to 0004 are already applied, run each new script on its own, in order:
+
+```sh
+npx contentful-migration --space-id "$CONTENTFUL_SPACE_ID" --environment-id "${CONTENTFUL_ENVIRONMENT:-master}" --access-token "$CONTENTFUL_MANAGEMENT_TOKEN" contentful/content-types/0005-add-photo-placement.cjs
+npx contentful-migration --space-id "$CONTENTFUL_SPACE_ID" --environment-id "${CONTENTFUL_ENVIRONMENT:-master}" --access-token "$CONTENTFUL_MANAGEMENT_TOKEN" contentful/content-types/0006-add-agent-headshot-alt.cjs
+```
+
+Until 0005 is applied, no Photo has a placement, so the homepage builds without hero, break and "Let’s talk" Photos. Until 0006 is applied, headshot alt text falls back to the asset description, then "<name>, headshot".
 
 ## 2. Dry run the content migration
 
@@ -77,10 +90,13 @@ How the old Work fields map to a Case Study:
 | clientName | client (one Client per distinct name, case and spacing ignored) |
 | description | summary (if empty: the title, with a warning) |
 | examples | gallery |
-| category | title and capabilities |
+| category | capabilities, and the title (see below) |
 | order | sortOrder |
-| — | slug: client name plus title, made unique with `-2`, `-3`… |
+| — | title: "<Client name>: <category>", or just the Client name when there is no category |
+| — | slug: client name plus category, made unique with `-2`, `-3`… |
 | — | featured: false. heroMedia and body: empty. Set these in Contentful. |
+
+The migrated titles are placeholders that say whose work each Case Study is, e.g. "Captain Morgan: Innovation". After migrating, rewrite each title in Contentful to say what the project was (e.g. "Launching Captain Morgan Spiced Gold"). The slug stays as migrated, so links don't change.
 
 ## 4. Re-run
 

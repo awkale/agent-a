@@ -40,7 +40,7 @@ describe('planning from a Contentful export', () => {
     const johnnie = plan().plan.caseStudies.find((cs) => cs.sourceWorkId === '4kWorkJohnnie')
 
     expect(johnnie).toMatchObject({
-      title: 'Brand Strategy',
+      title: 'Johnnie Walker: Brand Strategy',
       capabilities: ['Brand Strategy'],
       galleryAssetIds: ['assetJohnnieBoard'],
       summary: 'Keep walking, reframed for a new generation.',
