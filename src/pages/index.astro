@@ -1,21 +1,24 @@
 ---
 import CaseStudyMedia from '../components/CaseStudyMedia.astro'
 import Photo from '../components/Photo.astro'
+import Testimonials from '../components/Testimonials.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import {
   getAgents,
   getFeaturedCaseStudies,
   getHomepagePhotos,
+  getHomepageTestimonials,
   getLogoWallClients,
   getPillars,
 } from '../lib/content'
 import { SITE_NAME } from '../site'
 
-const [pillars, featuredCaseStudies, logoWallClients, agents, photos] =
+const [pillars, featuredCaseStudies, logoWallClients, testimonials, agents, photos] =
   await Promise.all([
     getPillars(),
     getFeaturedCaseStudies(),
     getLogoWallClients(),
+    getHomepageTestimonials(),
     getAgents(),
     getHomepagePhotos(),
   ])
@@ -169,7 +172,7 @@ const heroLayout = [
     </section>
   )}
 
-  {/* Testimonials (AWK-101) go here, between the logo wall and the Agents teaser. */}
+  <Testimonials testimonials={testimonials} />
 
   {teaserAgents.length > 0 && (
     <section data-section="agents" aria-labelledby="agents-heading" class="mt-24 md:mt-40">

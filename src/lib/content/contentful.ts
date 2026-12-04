@@ -17,6 +17,7 @@ import type {
   Pillar,
   RichTextBlock,
   RichTextInline,
+  Testimonial,
 } from './types'
 
 /** Existing Contentful type `agents`, displayed as Agent. */
@@ -79,6 +80,18 @@ interface CaseStudySkeleton {
     capabilities: EntryFieldTypes.Array<EntryFieldTypes.Symbol>
     featured: EntryFieldTypes.Boolean
     sortOrder: EntryFieldTypes.Number
+  }
+}
+
+/** Content type `testimonial` (contentful/content-types/0004), displayed as Testimonial. */
+interface TestimonialSkeleton {
+  contentTypeId: 'testimonial'
+  fields: {
+    quote: EntryFieldTypes.Text
+    personName: EntryFieldTypes.Symbol
+    personRole: EntryFieldTypes.Symbol
+    client: EntryFieldTypes.EntryLink<ClientSkeleton>
+    caseStudy: EntryFieldTypes.EntryLink<CaseStudySkeleton>
   }
 }
 
@@ -222,6 +235,39 @@ export function createContentfulSource(env: {
       return items.flatMap((entry) => {
         const photo = toPhoto(entry)
         return photo ? [photo] : []
+      })
+    },
+
+    async getTestimonials() {
+      const items = await entriesOrNone(() =>
+        client.getEntries<TestimonialSkeleton>({
+          content_type: 'testimonial',
+          order: ['sys.createdAt'],
+          limit: 1000,
+          include: 2, // Testimonial -> Case Study -> its Client (to know the page exists)
+        })
+      )
+      return items.flatMap((entry): Testimonial[] => {
+        const f = entry.fields
+        const quote = f.quote?.trim()
+        const personName = f.personName?.trim()
+        const personRole = f.personRole?.trim()
+        const clientName = f.client?.fields?.name?.trim()
+        // A Testimonial is shown only with all of its attribution.
+        if (!quote || !personName || !personRole || !f.client || !clientName) return []
+        const caseStudy = f.caseStudy?.fields
+        // Link only to a Case Study that has a page: one with a slug and a published Client.
+        const hasPage = Boolean(caseStudy?.slug && caseStudy.client?.fields?.name)
+        return [
+          {
+            id: entry.sys.id,
+            quote,
+            personName,
+            personRole,
+            client: { id: f.client.sys.id, name: clientName },
+            ...(hasPage && caseStudy && { caseStudy: { slug: caseStudy.slug, title: caseStudy.title } }),
+          },
+        ]
       })
     },
   }

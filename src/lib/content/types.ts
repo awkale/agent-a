@@ -150,6 +150,19 @@ export interface CaseStudyWithNext {
   next: CaseStudy
 }
 
+/** A quote about working with Agent A, attributed to a named person at a Client. */
+export interface Testimonial {
+  id: string
+  /** Plain text, without quotation marks. */
+  quote: string
+  personName: string
+  /** The person's job title at the Client, e.g. "VP Marketing". */
+  personRole: string
+  client: Client
+  /** The Case Study the quote is about; the quote links to its page. */
+  caseStudy?: Pick<CaseStudy, 'slug' | 'title'>
+}
+
 /** Everything a content source must provide. Add a read here, then to each source. */
 export interface ContentSource {
   /** All Agents, in the editor-defined order. */
@@ -162,4 +175,6 @@ export interface ContentSource {
   getClients(): Promise<Client[]>
   /** All Photos, oldest first. Empty until the content type exists. */
   getPhotos(): Promise<Photo[]>
+  /** All published Testimonials, oldest first. Empty until the content type exists. */
+  getTestimonials(): Promise<Testimonial[]>
 }

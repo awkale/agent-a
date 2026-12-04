@@ -1,0 +1,49 @@
+---
+/**
+ * The homepage Testimonials section. Renders nothing for an empty list; the
+ * content module decides when there are enough to show (getHomepageTestimonials).
+ *
+ * Each quote shows the person, their role and the Client, and links to the
+ * related Case Study when one is set.
+ */
+import type { Testimonial } from '../lib/content'
+
+interface Props {
+  testimonials: Testimonial[]
+}
+
+const { testimonials } = Astro.props
+---
+
+{testimonials.length > 0 && (
+  <section data-section="testimonials" aria-labelledby="testimonials-heading" class="mt-24 md:mt-40">
+    <h2 id="testimonials-heading" class="font-brand text-4xl tracking-tight md:text-6xl">
+      In their words
+    </h2>
+    <ul class="mt-12 grid gap-12 md:grid-cols-2 md:gap-16 xl:grid-cols-3">
+      {testimonials.map((testimonial) => (
+        <li>
+          <figure class="border-red flex h-full flex-col border-t-8 pt-6">
+            <blockquote class="text-xl leading-snug md:text-2xl">
+              <p>“{testimonial.quote}”</p>
+            </blockquote>
+            <figcaption class="mt-6">
+              <span class="font-brand block text-lg">{testimonial.personName}</span>
+              <span class="text-cool-gray-6 block">
+                {testimonial.personRole}, {testimonial.client.name}
+              </span>
+              {testimonial.caseStudy && (
+                <a
+                  href={`/work/${testimonial.caseStudy.slug}/`}
+                  class="mt-4 inline-block underline underline-offset-4 hover:no-underline"
+                >
+                  See the work: {testimonial.caseStudy.title}
+                </a>
+              )}
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
