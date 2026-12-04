@@ -7,6 +7,7 @@ import { createClient, type Asset, type Entry, type EntryFieldTypes } from 'cont
 import type {
   Agent,
   CaseStudy,
+  Client,
   ContentSource,
   Image,
   Media,
@@ -84,6 +85,7 @@ interface CaseStudySkeleton {
 type DeliveredAsset = Asset<'WITHOUT_UNRESOLVABLE_LINKS'>
 
 const HEADSHOT_WIDTH = 800
+const LOGO_WIDTH = 400
 /** Largest `src` width for Case Study images; srcset goes up to MEDIA_WIDTHS' max. */
 const MEDIA_WIDTH = 1600
 const MEDIA_WIDTHS = [640, 1024, 1600, 2400]
@@ -154,18 +156,12 @@ export function createContentfulSource(env: {
     },
 
     async getCaseStudies() {
-      let items
-      try {
-        ;({ items } = await client.getEntries<CaseStudySkeleton>({
+      const items = await entriesOrNone(() =>
+        client.getEntries<CaseStudySkeleton>({
           content_type: 'caseStudy',
           limit: 1000,
-        }))
-      } catch (error) {
-        // Until the owner runs contentful/content-types/, the space has no
-        // `caseStudy` type. Build with no Case Studies instead of failing.
-        if (isUnknownContentType(error)) return []
-        throw error
-      }
+        })
+      )
       return items
         .slice()
         .sort(
@@ -195,6 +191,53 @@ export function createContentfulSource(env: {
           ]
         })
     },
+
+    async getClients() {
+      const items = await entriesOrNone(() =>
+        client.getEntries<ClientSkeleton>({ content_type: 'client', limit: 1000 })
+      )
+      return items
+        .filter((entry) => entry.fields.name?.trim()) // A Client needs a name.
+        .map((entry): Client => {
+          const name = entry.fields.name.trim()
+          const logo = entry.fields.logo && toImage(entry.fields.logo, name, LOGO_WIDTH)
+          return {
+            id: entry.sys.id,
+            name,
+            showOnLogoWall: entry.fields.showOnLogoWall ?? false,
+            // The logo stands for the Client, so its alt text is always the Client name.
+            ...(logo && { logo: { ...logo, alt: name } }),
+          }
+        })
+    },
+
+    async getPhotos() {
+      const items = await entriesOrNone(() =>
+        client.getEntries<PhotoSkeleton>({
+          content_type: 'photo',
+          order: ['sys.createdAt'],
+          limit: 1000,
+        })
+      )
+      return items.flatMap((entry) => {
+        const photo = toPhoto(entry)
+        return photo ? [photo] : []
+      })
+    },
+  }
+}
+
+/**
+ * The entries a read returns, or none when the space does not have the content
+ * type yet (until the owner runs contentful/content-types/), so the build still
+ * succeeds. Any other error fails the build.
+ */
+async function entriesOrNone<T>(read: () => Promise<{ items: T[] }>): Promise<T[]> {
+  try {
+    return (await read()).items
+  } catch (error) {
+    if (isUnknownContentType(error)) return []
+    throw error
   }
 }
 

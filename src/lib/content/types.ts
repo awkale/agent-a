@@ -86,6 +86,25 @@ export type Media =
 export interface Client {
   id: string
   name: string
+  /** The Client's logo; its alt text is the Client name. */
+  logo?: Image
+  /** Whether the editor wants this Client on the homepage logo wall. */
+  showOnLogoWall?: boolean
+}
+
+/** A Client shown on the logo wall: one that has a logo. */
+export interface LogoWallClient extends Client {
+  logo: Image
+}
+
+/** The Photos placed on the homepage, each used at most once. */
+export interface HomepagePhotos {
+  /** The layered grid in the hero. */
+  hero: Photo[]
+  /** Full-width breaks between sections, in page order. */
+  breaks: Photo[]
+  /** The Photo beside the "Let's talk" call to action. */
+  letsTalk?: Photo
 }
 
 /** Inline rich text: plain text with marks, or a link around inline text. */
@@ -139,4 +158,8 @@ export interface ContentSource {
   getPillars(): Promise<Pillar[]>
   /** All Case Studies, in sort order. Empty until the content type exists. */
   getCaseStudies(): Promise<CaseStudy[]>
+  /** All Clients, on the logo wall or not. Empty until the content type exists. */
+  getClients(): Promise<Client[]>
+  /** All Photos, oldest first. Empty until the content type exists. */
+  getPhotos(): Promise<Photo[]>
 }

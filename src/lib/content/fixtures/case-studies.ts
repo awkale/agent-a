@@ -19,7 +19,8 @@ const launchFilm: Media = {
 
 /**
  * Fixture Case Studies, already in sort order. Between them they cover: a full
- * rich-text body, no body, a video in the gallery, and a video as hero media.
+ * rich-text body, no body, a video in the gallery, a video as hero media, and
+ * a Case Study that is not featured between two that are.
  */
 export const fixtureCaseStudies: CaseStudy[] = [
   {
@@ -118,6 +119,6 @@ export const fixtureCaseStudies: CaseStudy[] = [
     heroMedia: launchFilm,
     gallery: [imageMedia('Northwind Spritz cans on ice', 1200, 900)],
     capabilities: ['Creative'],
-    featured: false,
+    featured: true,
   },
 ]

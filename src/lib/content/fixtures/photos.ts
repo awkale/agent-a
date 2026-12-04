@@ -35,4 +35,13 @@ export const fixturePhotos = {
   paperTexture: placeholderPhoto('photo-paper-texture', 'atmosphere', 'Close-up of folded paper texture', {
     name: 'Credit Without Link',
   }),
+  bridgeAtNight: placeholderPhoto('photo-bridge-at-night', 'atmosphere', 'Manhattan Bridge lit up at night', {
+    name: 'Placeholder Photographer',
+    url: 'https://unsplash.com/',
+  }),
+  studioWorkshop: placeholderPhoto('photo-studio-workshop', 'studio', 'Agents running a workshop around a long table'),
+  neonSign: placeholderPhoto('photo-neon-sign', 'atmosphere', 'Red neon sign reflected in a wet window'),
 } satisfies Record<string, Photo>
+
+/** Every fixture Photo, oldest first (the order Contentful returns them in). */
+export const allFixturePhotos: Photo[] = Object.values(fixturePhotos)
