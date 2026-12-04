@@ -35,6 +35,8 @@
     "@typescript-eslint/eslint-plugin": "^6.3.0",
     "@typescript-eslint/parser": "^6.3.0",
     "autoprefixer": "^10.4.14",
+    "contentful-management": "^12.21.1",
+    "contentful-migration": "^4.32.0",
     "eslint": "^8.47.0",
     "eslint-config-airbnb": "^19.0.4",
     "eslint-config-airbnb-bundle": "^3.0.0",
@@ -52,7 +54,9 @@
     "stylelint": "^15.10.2",
     "stylelint-config-standard": "^34.0.0",
     "stylelint-config-standard-scss": "^10.0.0",
-    "tailwindcss": "^3.3.3"
+    "tailwindcss": "^3.3.3",
+    "tsx": "^4.23.15",
+    "vitest": "^4.1.12"
   },
   "keywords": [
     "gatsby"
@@ -64,9 +68,11 @@
     "format": "prettier --write src/**/*.{js,jsx}",
     "start": "npm run develop",
     "serve": "gatsby serve",
-    "test": "echo \"Write tests! -> https://gatsby.dev/unit-testing\"",
+    "test": "vitest run",
     "lint": "eslint --ignore-path .gitignore .",
-    "lint:fix": "npm run lint -- --fix"
+    "lint:fix": "npm run lint -- --fix",
+    "contentful:types": "for f in contentful/content-types/*.cjs; do contentful-migration --space-id \"$CONTENTFUL_SPACE_ID\" --environment-id \"${CONTENTFUL_ENVIRONMENT:-master}\" --access-token \"$CONTENTFUL_MANAGEMENT_TOKEN\" \"$f\" || exit 1; done",
+    "contentful:migrate-work": "tsx contentful/migrate-work/migrate.ts"
   },
   "repository": {
     "type": "git",

@@ -1,0 +1,20 @@
+[
+  { "fileName": "AgentA-avon.png", "clientName": "Avon" },
+  { "fileName": "AgentA-captainMorgan.png", "clientName": "Captain Morgan" },
+  { "fileName": "AgentA-coty.png", "clientName": "Coty" },
+  { "fileName": "AgentA-dogfishHead.png", "clientName": "Dogfish Head" },
+  { "fileName": "AgentA-ELTAMD.png", "clientName": "EltaMD" },
+  { "fileName": "AgentA-etsy.png", "clientName": "Etsy" },
+  { "fileName": "AgentA-iGorman.png", "clientName": "I. Gorman Jewelers", "aliases": ["I. Gorman", "iGorman"] },
+  { "fileName": "AgentA-johnnieWalker.png", "clientName": "Johnnie Walker" },
+  { "fileName": "AgentA-ketel-one.png", "clientName": "Ketel One" },
+  { "fileName": "AgentA-lvmh.png", "clientName": "LVMH" },
+  { "fileName": "AgentA-pepsico.png", "clientName": "PepsiCo" },
+  { "fileName": "AgentA-remyCointreau.png", "clientName": "Rémy Cointreau" },
+  { "fileName": "AgentA-SamuelAdams.png", "clientName": "Samuel Adams" },
+  { "fileName": "AgentA-smarterToddler.png", "clientName": "Smarter Toddler" },
+  { "fileName": "AgentA-smirnoff.png", "clientName": "Smirnoff" },
+  { "fileName": "AgentA-starboard.png", "clientName": "Starboard Cruise Services", "aliases": ["Starboard"] },
+  { "fileName": "AgentA-Waterloo.png", "clientName": "Waterloo Sparkling Water", "aliases": ["Waterloo"] },
+  { "fileName": "AgentA-xerox.png", "clientName": "Xerox" }
+]
