@@ -1,0 +1,24 @@
+---
+/**
+ * Splits a large headline into words that rise in one after another (the
+ * staggered entrance in global.css). Use it inside the heading element, e.g.
+ * <h1><StaggeredText text="The Agents" /></h1>. The words stay plain inline
+ * text, so the heading reads exactly as before; with reduced motion turned on
+ * nothing animates.
+ *
+ * - start: index of the first word, to continue a stagger across elements.
+ */
+interface Props {
+  text: string
+  start?: number
+}
+
+const { text, start = 0 } = Astro.props
+const words = text.trim().split(/\s+/)
+---
+
+{words.map((word, i) => (
+  <>
+    <span data-stagger-item style={`--i: ${start + i}`}>{word}</span>{i < words.length - 1 && ' '}
+  </>
+))}

@@ -38,7 +38,7 @@ const heroLayout = [
   <section data-section="hero" aria-labelledby="hero-heading" class="grid gap-12 lg:grid-cols-2 lg:gap-16">
     <div>
       <ul data-values class="font-brand text-red text-7xl leading-none tracking-tight uppercase sm:text-8xl xl:text-9xl">
-        {VALUES.map((value) => <li>{value}</li>)}
+        {VALUES.map((value, i) => <li data-stagger-item style={`--i: ${i}`}>{value}</li>)}
       </ul>
       <h1 id="hero-heading" class="mt-10 text-2xl leading-snug md:text-3xl">
         Agent A is a Brooklyn-based brand and innovation studio.
@@ -66,7 +66,7 @@ const heroLayout = [
     )}
   </section>
 
-  <section data-section="pillars" aria-labelledby="pillars-heading" class="mt-24 md:mt-40">
+  <section data-section="pillars" data-reveal aria-labelledby="pillars-heading" class="mt-24 md:mt-40">
     <h2 id="pillars-heading" class="font-brand text-4xl tracking-tight md:text-6xl">
       How we operate
     </h2>
@@ -89,7 +89,7 @@ const heroLayout = [
   </section>
 
   {firstBreak && (
-    <div data-photo-break class="mt-24 md:mt-40">
+    <div data-photo-break data-reveal class="mt-24 md:mt-40">
       <Photo photo={firstBreak} ratio="3:2" sizes="(min-width: 1152px) 1120px, calc(100vw - 2rem)" />
     </div>
   )}
@@ -97,6 +97,7 @@ const heroLayout = [
   {featuredCaseStudies.length > 0 && (
     <section
       data-section="featured-case-studies"
+      data-reveal
       aria-labelledby="featured-heading"
       class="mt-24 md:mt-40"
     >
@@ -136,7 +137,7 @@ const heroLayout = [
   )}
 
   {secondBreak && (
-    <div data-photo-break class="mt-24 md:mt-40">
+    <div data-photo-break data-reveal class="mt-24 md:mt-40">
       <Photo
         photo={secondBreak}
         ratio="3:2"
@@ -147,7 +148,7 @@ const heroLayout = [
   )}
 
   {logoWallClients.length > 0 && (
-    <section data-section="logo-wall" aria-labelledby="logo-wall-heading" class="mt-24 md:mt-40">
+    <section data-section="logo-wall" data-reveal aria-labelledby="logo-wall-heading" class="mt-24 md:mt-40">
       <h2 id="logo-wall-heading" class="font-brand text-4xl tracking-tight md:text-6xl">
         Who we’ve worked with
       </h2>
@@ -172,7 +173,7 @@ const heroLayout = [
   {/* Testimonials (AWK-101) go here, between the logo wall and the Agents teaser. */}
 
   {teaserAgents.length > 0 && (
-    <section data-section="agents" aria-labelledby="agents-heading" class="mt-24 md:mt-40">
+    <section data-section="agents" data-reveal aria-labelledby="agents-heading" class="mt-24 md:mt-40">
       <h2 id="agents-heading" class="font-brand text-4xl tracking-tight md:text-6xl">
         The Agents
       </h2>
@@ -203,6 +204,7 @@ const heroLayout = [
 
   <section
     data-section="lets-talk"
+    data-reveal
     aria-labelledby="lets-talk-heading"
     class="mt-24 grid items-center gap-12 md:mt-40 md:grid-cols-2"
   >

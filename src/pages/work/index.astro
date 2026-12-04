@@ -1,5 +1,6 @@
 ---
 import CaseStudyMedia from '../../components/CaseStudyMedia.astro'
+import StaggeredText from '../../components/StaggeredText.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import { getCaseStudies } from '../../lib/content'
 
@@ -11,7 +12,7 @@ const caseStudies = await getCaseStudies()
   description="Missions accomplished: Case Studies from Agent A's brand strategy, innovation and creative work."
 >
   <h1 class="font-brand mb-12 text-5xl tracking-tight md:mb-20 md:text-8xl">
-    Missions Accomplished
+    <StaggeredText text="Missions Accomplished" />
   </h1>
 
   {caseStudies.length === 0 ? (
@@ -19,7 +20,7 @@ const caseStudies = await getCaseStudies()
   ) : (
     <div class="grid gap-x-12 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
       {caseStudies.map((caseStudy) => (
-        <article class="group relative flex flex-col">
+        <article data-reveal class="group relative flex flex-col">
           {caseStudy.heroMedia?.kind === 'image' && (
             <CaseStudyMedia
               media={caseStudy.heroMedia}

@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from 'astro'
 import CaseStudyMedia from '../../components/CaseStudyMedia.astro'
 import RichText from '../../components/RichText.astro'
+import StaggeredText from '../../components/StaggeredText.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import { getCaseStudies, getCaseStudy } from '../../lib/content'
 
@@ -26,14 +27,14 @@ const shareImage = heroMedia?.kind === 'image' ? heroMedia.image.url : undefined
   <article>
     <header class="mb-12 md:mb-16">
       <p class="text-cool-gray-6 text-sm tracking-widest uppercase">
-        <a href="/work" class="hover:text-red">
+        <a href="/work" class="decoration-red underline-offset-4 hover:underline">
           Missions Accomplished
         </a>
         <span aria-hidden="true"> / </span>
         <span>{caseStudy.client.name}</span>
       </p>
       <h1 class="font-brand mt-4 text-5xl tracking-tight md:text-7xl">
-        {caseStudy.title}
+        <StaggeredText text={caseStudy.title} />
       </h1>
     </header>
 
@@ -47,7 +48,7 @@ const shareImage = heroMedia?.kind === 'image' ? heroMedia.image.url : undefined
       </div>
     )}
 
-    <div class="grid gap-12 md:grid-cols-[2fr_1fr]">
+    <div data-reveal class="grid gap-12 md:grid-cols-[2fr_1fr]">
       <p class="text-2xl leading-relaxed md:text-3xl">{caseStudy.summary}</p>
       <dl class="space-y-6">
         <div>
@@ -76,6 +77,7 @@ const shareImage = heroMedia?.kind === 'image' ? heroMedia.image.url : undefined
     {caseStudy.body.length > 0 && (
       <div
         data-case-study-body
+        data-reveal
         class="mt-16 max-w-3xl space-y-6 text-lg leading-relaxed md:mt-24"
       >
         <RichText blocks={caseStudy.body} />
@@ -86,7 +88,7 @@ const shareImage = heroMedia?.kind === 'image' ? heroMedia.image.url : undefined
       <section data-gallery aria-label="Gallery" class="mt-16 md:mt-24">
         <ul class="grid gap-8 md:grid-cols-2">
           {caseStudy.gallery.map((media) => (
-            <li>
+            <li data-reveal>
               <CaseStudyMedia
                 media={media}
                 sizes="(min-width: 72rem) 34rem, (min-width: 48rem) 50vw, 100vw"
@@ -100,6 +102,7 @@ const shareImage = heroMedia?.kind === 'image' ? heroMedia.image.url : undefined
 
   <nav
     aria-label="Case Studies"
+    data-reveal
     class="border-cool-gray-11 mt-24 grid gap-12 border-t pt-12 md:grid-cols-2"
   >
     <a href="/contact" class="font-brand text-red text-4xl hover:underline">

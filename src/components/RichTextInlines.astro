@@ -10,7 +10,7 @@ const { content } = Astro.props
 
 {content.map((inline) =>
   inline.kind === 'link' ? (
-    <a href={inline.href} class="text-red underline underline-offset-4">
+    <a href={inline.href} class="decoration-red underline decoration-2 underline-offset-4">
       <Astro.self content={inline.content} />
     </a>
   ) : (

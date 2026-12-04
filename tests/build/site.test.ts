@@ -37,10 +37,23 @@ describe('every page', () => {
     expect(page('script[src*="googletagmanager.com/gtag/js?id=G-6XMGKXDJC9"]').length).toBe(1)
   })
 
-  it.each(pages)('%s gives every image non-empty alt text', (_, page) => {
+  // Decorative images are marked explicitly: alt="" plus role="presentation" or aria-hidden="true".
+  it.each(pages)('%s gives every image an alt attribute, non-empty unless marked decorative', (_, page) => {
     page('img').each((_, el) => {
-      expect(page(el).attr('alt')?.trim(), page.html(el)).toBeTruthy()
+      const img = page(el)
+      const alt = img.attr('alt')
+      expect(alt, page.html(el)).toBeDefined()
+      const decorative = img.attr('role') === 'presentation' || img.attr('aria-hidden') === 'true'
+      if (!decorative) expect(alt?.trim(), page.html(el)).toBeTruthy()
     })
+  })
+
+  it.each(pages)('%s starts with a skip link to the main content', (_, page) => {
+    const first = page('body a').first()
+    expect(first.text().trim()).toMatch(/skip to (main )?content/i)
+    const target = first.attr('href')?.replace(/^#/, '')
+    expect(target).toBeTruthy()
+    expect(page(`main#${target}`).length).toBe(1)
   })
 
   it('renders every Photo with non-empty alt text', () => {
