@@ -35,6 +35,12 @@ describe('/work', () => {
     expect(imageCounts).toEqual([1, 1, 0])
     expect(cards.find('video')).toHaveLength(0)
   })
+
+  it("ends with a Let's talk call to action to the contact page", () => {
+    const cta = page('main a').last()
+    expect(cta.text()).toMatch(/let['’]s talk/i)
+    expect(cta.attr('href')).toBe('/contact')
+  })
 })
 
 describe('/work/<slug>', () => {

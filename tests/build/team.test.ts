@@ -45,4 +45,10 @@ describe('/team', () => {
       expect(page(img).attr('sizes')).toBeTruthy()
     })
   })
+
+  it("ends with a Let's talk call to action to the contact page", () => {
+    const cta = page('main a').last()
+    expect(cta.text()).toMatch(/let['’]s talk/i)
+    expect(cta.attr('href')).toBe('/contact')
+  })
 })

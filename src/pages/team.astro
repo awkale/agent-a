@@ -1,5 +1,6 @@
 ---
 import ContentImage from '../components/ContentImage.astro'
+import LetsTalk from '../components/LetsTalk.astro'
 import StaggeredText from '../components/StaggeredText.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import { getAgents } from '../lib/content'
@@ -42,4 +43,6 @@ const agents = await getAgents()
       </article>
     ))}
   </div>
+
+  <LetsTalk />
 </BaseLayout>

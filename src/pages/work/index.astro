@@ -1,5 +1,6 @@
 ---
 import CaseStudyMedia from '../../components/CaseStudyMedia.astro'
+import LetsTalk from '../../components/LetsTalk.astro'
 import StaggeredText from '../../components/StaggeredText.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import { getCaseStudies } from '../../lib/content'
@@ -51,4 +52,6 @@ const caseStudies = await getCaseStudies()
       ))}
     </div>
   )}
+
+  <LetsTalk />
 </BaseLayout>
