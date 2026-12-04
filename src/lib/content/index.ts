@@ -5,9 +5,26 @@
  *   - "fixtures": local fixture content (tests, builds without credentials)
  *   - unset:      Contentful, using CONTENTFUL_SPACE_ID and CONTENTFUL_ACCESS_TOKEN
  */
-import type { Agent, ContentSource, Pillar } from './types'
+import type {
+  Agent,
+  CaseStudy,
+  CaseStudyWithNext,
+  ContentSource,
+  Pillar,
+} from './types'
 
-export type { Agent, Image, Pillar } from './types'
+export type {
+  Agent,
+  CaseStudy,
+  CaseStudyWithNext,
+  Client,
+  Image,
+  Media,
+  Pillar,
+  ResponsiveImage,
+  RichTextBlock,
+  RichTextInline,
+} from './types'
 
 let source: Promise<ContentSource> | undefined
 
@@ -37,4 +54,28 @@ export async function getAgents(): Promise<Agent[]> {
 /** All Pillars of the approach, in the editor-defined order, numbered from 1. */
 export async function getPillars(): Promise<Pillar[]> {
   return (await contentSource()).getPillars()
+}
+
+/** All Case Studies, in sort order. Empty until the Case Study content type exists. */
+export async function getCaseStudies(): Promise<CaseStudy[]> {
+  return (await contentSource()).getCaseStudies()
+}
+
+/**
+ * One Case Study by slug, plus the next one in sort order (the last wraps to
+ * the first). Undefined when no Case Study has that slug.
+ */
+export async function getCaseStudy(
+  slug: string
+): Promise<CaseStudyWithNext | undefined> {
+  return withNext(await getCaseStudies()).find(
+    ({ caseStudy }) => caseStudy.slug === slug
+  )
+}
+
+function withNext(caseStudies: CaseStudy[]): CaseStudyWithNext[] {
+  return caseStudies.map((caseStudy, i) => ({
+    caseStudy,
+    next: caseStudies[(i + 1) % caseStudies.length]!,
+  }))
 }

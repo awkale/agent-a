@@ -3,7 +3,16 @@
  * Maps Contentful entries to domain types; nothing Contentful-shaped leaves this file.
  */
 import { createClient, type Asset, type EntryFieldTypes } from 'contentful'
-import type { Agent, ContentSource, Image, Pillar } from './types'
+import type {
+  Agent,
+  CaseStudy,
+  ContentSource,
+  Image,
+  Media,
+  Pillar,
+  RichTextBlock,
+  RichTextInline,
+} from './types'
 
 /** Existing Contentful type `agents`, displayed as Agent. */
 interface AgentsSkeleton {
@@ -28,7 +37,39 @@ interface ProcessSkeleton {
   }
 }
 
+/** Content type `client` (contentful/content-types/0001), displayed as Client. */
+interface ClientSkeleton {
+  contentTypeId: 'client'
+  fields: {
+    name: EntryFieldTypes.Symbol
+    logo: EntryFieldTypes.AssetLink
+    showOnLogoWall: EntryFieldTypes.Boolean
+  }
+}
+
+/** Content type `caseStudy` (contentful/content-types/0002), displayed as Case Study. */
+interface CaseStudySkeleton {
+  contentTypeId: 'caseStudy'
+  fields: {
+    title: EntryFieldTypes.Symbol
+    slug: EntryFieldTypes.Symbol
+    client: EntryFieldTypes.EntryLink<ClientSkeleton>
+    summary: EntryFieldTypes.Text
+    body: EntryFieldTypes.RichText
+    heroMedia: EntryFieldTypes.AssetLink
+    gallery: EntryFieldTypes.Array<EntryFieldTypes.AssetLink>
+    capabilities: EntryFieldTypes.Array<EntryFieldTypes.Symbol>
+    featured: EntryFieldTypes.Boolean
+    sortOrder: EntryFieldTypes.Number
+  }
+}
+
+type DeliveredAsset = Asset<'WITHOUT_UNRESOLVABLE_LINKS'>
+
 const HEADSHOT_WIDTH = 800
+/** Largest `src` width for Case Study images; srcset goes up to MEDIA_WIDTHS' max. */
+const MEDIA_WIDTH = 1600
+const MEDIA_WIDTHS = [640, 1024, 1600, 2400]
 
 /** Editor-defined `order` ascending; entries without one go last. */
 function byOrder(
@@ -99,7 +140,173 @@ export function createContentfulSource(env: {
           description: entry.fields.processDescription?.trim() ?? '',
         }))
     },
+
+    async getCaseStudies() {
+      let items
+      try {
+        ;({ items } = await client.getEntries<CaseStudySkeleton>({
+          content_type: 'caseStudy',
+          limit: 1000,
+        }))
+      } catch (error) {
+        // Until the owner runs contentful/content-types/, the space has no
+        // `caseStudy` type. Build with no Case Studies instead of failing.
+        if (isUnknownContentType(error)) return []
+        throw error
+      }
+      return items
+        .slice()
+        .sort(
+          (a, b) =>
+            (a.fields.sortOrder ?? Number.MAX_SAFE_INTEGER) -
+            (b.fields.sortOrder ?? Number.MAX_SAFE_INTEGER)
+        )
+        .flatMap((entry): CaseStudy[] => {
+          const f = entry.fields
+          // A Case Study needs a slug and a published Client to be shown.
+          if (!f.slug || !f.client?.fields?.name) return []
+          const fallbackAlt = `${f.title}, ${f.client.fields.name}`
+          return [
+            {
+              id: entry.sys.id,
+              slug: f.slug,
+              title: f.title,
+              client: { id: f.client.sys.id, name: f.client.fields.name },
+              summary: f.summary ?? '',
+              body: f.body
+                ? toBlocks(f.body.content as RichTextNode[], fallbackAlt)
+                : [],
+              heroMedia: f.heroMedia && toMedia(f.heroMedia, fallbackAlt),
+              gallery: (f.gallery ?? []).flatMap((asset) => {
+                const media = asset && toMedia(asset, fallbackAlt)
+                return media ? [media] : []
+              }),
+              capabilities: f.capabilities ?? [],
+              featured: f.featured ?? false,
+            },
+          ]
+        })
+    },
   }
+}
+
+/** The Delivery API's 400 for a `content_type` the space does not have. */
+function isUnknownContentType(error: unknown): boolean {
+  const message = (error as { message?: unknown } | null)?.message
+  return typeof message === 'string' && message.includes('unknownContentType')
+}
+
+/** A Case Study image (responsive WebP) or video. Undefined if the asset has no usable file. */
+function toMedia(
+  asset: DeliveredAsset,
+  fallbackAlt: string
+): Media | undefined {
+  const file = asset.fields.file
+  if (!file?.url) return undefined
+  const title = asset.fields.title?.trim()
+  if (file.contentType?.startsWith('video/')) {
+    return {
+      kind: 'video',
+      url: `https:${file.url}`,
+      mimeType: file.contentType,
+      title: title || fallbackAlt,
+    }
+  }
+  const size = file.details?.image
+  if (!size) return undefined
+  const src = (w: number) => `https:${file.url}?w=${w}&fm=webp&q=80`
+  // Never upscale: stop at the original width.
+  const largest = Math.min(size.width, Math.max(...MEDIA_WIDTHS))
+  const widths = [...MEDIA_WIDTHS.filter((w) => w < largest), largest]
+  const width = Math.min(MEDIA_WIDTH, size.width)
+  return {
+    kind: 'image',
+    image: {
+      url: src(width),
+      alt: asset.fields.description?.trim() || title || fallbackAlt,
+      width,
+      height: Math.round((size.height * width) / size.width),
+      srcset: widths.map((w) => `${src(w)} ${w}w`).join(', '),
+    },
+  }
+}
+
+/** A Contentful rich-text node, typed only as far as the mapping below reads it. */
+interface RichTextNode {
+  nodeType: string
+  data: { uri?: string; target?: DeliveredAsset }
+  content?: RichTextNode[]
+  value?: string
+  marks?: Array<{ type: string }>
+}
+
+/** Maps rich-text block nodes to domain blocks, dropping anything unsupported. */
+function toBlocks(nodes: RichTextNode[], fallbackAlt: string): RichTextBlock[] {
+  return nodes.flatMap((node): RichTextBlock[] => {
+    const children = node.content ?? []
+    switch (node.nodeType) {
+      case 'paragraph':
+        return [{ kind: 'paragraph', content: toInlines(children) }]
+      case 'heading-2':
+      case 'heading-3':
+        return [
+          {
+            kind: 'heading',
+            level: node.nodeType === 'heading-2' ? 2 : 3,
+            content: toInlines(children),
+          },
+        ]
+      case 'ordered-list':
+      case 'unordered-list':
+        return [
+          {
+            kind: 'list',
+            ordered: node.nodeType === 'ordered-list',
+            items: children.map((item) =>
+              toBlocks(item.content ?? [], fallbackAlt)
+            ),
+          },
+        ]
+      case 'blockquote':
+        return [{ kind: 'quote', blocks: toBlocks(children, fallbackAlt) }]
+      case 'hr':
+        return [{ kind: 'rule' }]
+      case 'embedded-asset-block': {
+        const media = node.data.target && toMedia(node.data.target, fallbackAlt)
+        return media ? [{ kind: 'media', media }] : []
+      }
+      default:
+        return []
+    }
+  })
+}
+
+function toInlines(nodes: RichTextNode[]): RichTextInline[] {
+  return nodes.flatMap((node): RichTextInline[] => {
+    if (node.nodeType === 'text') {
+      if (!node.value) return []
+      const marks = new Set((node.marks ?? []).map((mark) => mark.type))
+      return [
+        {
+          kind: 'text',
+          text: node.value,
+          ...(marks.has('bold') && { bold: true }),
+          ...(marks.has('italic') && { italic: true }),
+          ...(marks.has('underline') && { underline: true }),
+        },
+      ]
+    }
+    if (node.nodeType === 'hyperlink' && node.data.uri) {
+      return [
+        {
+          kind: 'link',
+          href: node.data.uri,
+          content: toInlines(node.content ?? []),
+        },
+      ]
+    }
+    return []
+  })
 }
 
 /** Builds a resized WebP via the Contentful Images API. */

@@ -1,0 +1,54 @@
+---
+import CaseStudyMedia from '../../components/CaseStudyMedia.astro'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { getCaseStudies } from '../../lib/content'
+
+const caseStudies = await getCaseStudies()
+---
+
+<BaseLayout
+  title="Work"
+  description="Missions accomplished: Case Studies from Agent A's brand strategy, innovation and creative work."
+>
+  <h1 class="font-brand mb-12 text-5xl tracking-tight md:mb-20 md:text-8xl">
+    Missions Accomplished
+  </h1>
+
+  {caseStudies.length === 0 ? (
+    <p class="text-2xl">New Case Studies are on their way.</p>
+  ) : (
+    <div class="grid gap-x-12 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+      {caseStudies.map((caseStudy) => (
+        <article class="group relative flex flex-col">
+          {caseStudy.heroMedia?.kind === 'image' && (
+            <CaseStudyMedia
+              media={caseStudy.heroMedia}
+              sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 50vw, 100vw"
+              class="border-red mb-6 aspect-[4/3] border-b-8 object-cover"
+            />
+          )}
+          <p class="text-cool-gray-6 text-sm tracking-widest uppercase">
+            {caseStudy.client.name}
+          </p>
+          <h2 class="font-brand group-hover:text-red mt-2 text-3xl leading-tight">
+            <a
+              href={`/work/${caseStudy.slug}/`}
+              class="after:absolute after:inset-0"
+            >
+              {caseStudy.title}
+            </a>
+          </h2>
+          {caseStudy.capabilities.length > 0 && (
+            <ul data-capabilities class="mt-4 flex flex-wrap gap-2 text-sm">
+              {caseStudy.capabilities.map((capability) => (
+                <li class="border-cool-gray-11 border px-2 py-1">
+                  {capability}
+                </li>
+              ))}
+            </ul>
+          )}
+        </article>
+      ))}
+    </div>
+  )}
+</BaseLayout>

@@ -1,0 +1,33 @@
+---
+import type { RichTextInline } from '../lib/content'
+
+export interface Props {
+  content: RichTextInline[]
+}
+
+const { content } = Astro.props
+---
+
+{content.map((inline) =>
+  inline.kind === 'link' ? (
+    <a href={inline.href} class="text-red underline underline-offset-4">
+      <Astro.self content={inline.content} />
+    </a>
+  ) : (
+    <>
+      {inline.bold && inline.italic ? (
+        <strong>
+          <em>{inline.text}</em>
+        </strong>
+      ) : inline.bold ? (
+        <strong>{inline.text}</strong>
+      ) : inline.italic ? (
+        <em>{inline.text}</em>
+      ) : inline.underline ? (
+        <u>{inline.text}</u>
+      ) : (
+        inline.text
+      )}
+    </>
+  )
+)}
