@@ -58,6 +58,16 @@ describe('every page', () => {
       expect(page(el).attr('alt')?.trim(), page.html(el)).toBeTruthy()
     })
   })
+
+  it('renders every Photo with non-empty alt text', () => {
+    const photoImages = pages.flatMap(([route, page]) =>
+      page('[data-photo] img')
+        .map((_, el) => ({ route, alt: page(el).attr('alt')?.trim() }))
+        .get()
+    )
+    expect(photoImages.length).toBeGreaterThan(0)
+    photoImages.forEach(({ route, alt }) => expect(alt, route).toBeTruthy())
+  })
 })
 
 describe('canonical URLs', () => {

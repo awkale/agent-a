@@ -2,13 +2,21 @@
  * Contentful content source. The ONLY file allowed to import the Contentful SDK.
  * Maps Contentful entries to domain types; nothing Contentful-shaped leaves this file.
  */
-import { createClient, type Asset, type EntryFieldTypes } from 'contentful'
+import {
+  createClient,
+  type Asset,
+  type Entry,
+  type EntryFieldTypes,
+} from 'contentful'
 import type {
   Agent,
   CaseStudy,
   ContentSource,
   Image,
   Media,
+  Photo,
+  PhotoKind,
+  PhotoSource,
   Pillar,
   RichTextBlock,
   RichTextInline,
@@ -34,6 +42,19 @@ interface ProcessSkeleton {
     processType: EntryFieldTypes.Symbol
     processDescription: EntryFieldTypes.Text
     order: EntryFieldTypes.Integer
+    headerPhoto: EntryFieldTypes.EntryLink<PhotoSkeleton>
+  }
+}
+
+/** Contentful type `photo` (contentful/content-types/0003-create-photo.cjs). */
+interface PhotoSkeleton {
+  contentTypeId: 'photo'
+  fields: {
+    image: EntryFieldTypes.AssetLink
+    alt: EntryFieldTypes.Symbol
+    kind: EntryFieldTypes.Symbol<PhotoKind>
+    creditName: EntryFieldTypes.Symbol
+    creditLink: EntryFieldTypes.Symbol
   }
 }
 
@@ -128,6 +149,7 @@ export function createContentfulSource(env: {
       const { items } = await client.getEntries<ProcessSkeleton>({
         content_type: 'process',
         limit: 1000,
+        include: 2, // Pillar -> Photo -> image asset
       })
       return items
         .slice()
@@ -138,6 +160,7 @@ export function createContentfulSource(env: {
           number: index + 1,
           name: entry.fields.processType.trim(),
           description: entry.fields.processDescription?.trim() ?? '',
+          ...withHeaderPhoto(entry.fields.headerPhoto),
         }))
     },
 
@@ -307,6 +330,43 @@ function toInlines(nodes: RichTextNode[]): RichTextInline[] {
     }
     return []
   })
+}
+
+/** Widths a Photo is offered at; the original's width caps the list. */
+const PHOTO_WIDTHS = [640, 1024, 1600, 2400]
+
+type PhotoEntry = Entry<PhotoSkeleton, 'WITHOUT_UNRESOLVABLE_LINKS'>
+
+function withHeaderPhoto(link: PhotoEntry | undefined): {
+  headerPhoto?: Photo
+} {
+  const photo = link && toPhoto(link)
+  return photo ? { headerPhoto: photo } : {}
+}
+
+/** A Photo entry as a domain Photo, or undefined if it is not ready to show. */
+function toPhoto(entry: PhotoEntry): Photo | undefined {
+  const { image, alt, kind, creditName, creditLink } = entry.fields
+  const file = image?.fields.file
+  const size = file?.details.image
+  const altText = alt?.trim()
+  if (!file?.url || !size || !altText) return undefined
+  const widths = [...PHOTO_WIDTHS.filter((w) => w < size.width), size.width]
+  const sources: PhotoSource[] = widths.map((width) => ({
+    url: `https:${file.url}?w=${width}&fm=webp&q=75`,
+    width,
+  }))
+  const name = creditName?.trim()
+  const url = creditLink?.trim()
+  return {
+    id: entry.sys.id,
+    alt: altText,
+    kind: kind === 'studio' ? 'studio' : 'atmosphere',
+    sources,
+    width: size.width,
+    height: size.height,
+    ...(name && { credit: { name, ...(url && { url }) } }),
+  }
 }
 
 /** Builds a resized WebP via the Contentful Images API. */

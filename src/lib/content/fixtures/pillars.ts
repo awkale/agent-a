@@ -1,6 +1,7 @@
 import type { Pillar } from '../types'
+import { fixturePhotos } from './photos'
 
-/** Fixture Pillars, already in display order. */
+/** Fixture Pillars, already in display order. The last one has no header Photo. */
 export const fixturePillars: Pillar[] = [
   {
     id: 'pillar-research',
@@ -8,6 +9,7 @@ export const fixturePillars: Pillar[] = [
     name: 'Global research',
     description:
       'We start with the truth: what people actually think, feel and do, everywhere your brand lives.',
+    headerPhoto: fixturePhotos.cityAtDusk,
   },
   {
     id: 'pillar-strategy',
@@ -15,12 +17,14 @@ export const fixturePillars: Pillar[] = [
     name: 'Brand strategy',
     description:
       'We turn insight into a clear point of view on where your brand should go next.',
+    headerPhoto: fixturePhotos.studioWhiteboard,
   },
   {
     id: 'pillar-creative',
     number: 3,
     name: 'Creative',
     description: 'We make ideas people remember, in every medium that matters.',
+    headerPhoto: fixturePhotos.paperTexture,
   },
   {
     id: 'pillar-innovation',

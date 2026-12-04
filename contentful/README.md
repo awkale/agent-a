@@ -29,7 +29,13 @@ Try it first in a sandbox environment if you like: create one in Contentful (Set
 npm run contentful:types
 ```
 
-This runs `0001-create-client.cjs`, then `0002-create-case-study.cjs`. Each one prints its plan and asks you to confirm before it changes anything. Run this once: a second run stops with an error because the types already exist, and nothing is changed.
+This runs `0001-create-client.cjs`, `0002-create-case-study.cjs`, then `0003-create-photo.cjs`. Each one prints its plan and asks you to confirm before it changes anything. Run this once: a second run stops with an error because the types already exist, and nothing is changed.
+
+`0003-create-photo.cjs` (AWK-98) creates the `photo` type (image, alt, kind studio/atmosphere, optional credit name and link; the usage rules are in the field help text) and adds an optional `headerPhoto` link to the existing `process` (Pillar) type. If 0001 and 0002 are already applied, run it on its own:
+
+```sh
+npx contentful-migration --space-id "$CONTENTFUL_SPACE_ID" --environment-id "${CONTENTFUL_ENVIRONMENT:-master}" --access-token "$CONTENTFUL_MANAGEMENT_TOKEN" contentful/content-types/0003-create-photo.cjs
+```
 
 ## 2. Dry run the content migration
 

@@ -1,6 +1,8 @@
-import { defineConfig } from 'vitest/config'
+/// <reference types="vitest/config" />
+import { getViteConfig } from 'astro/config'
 
-export default defineConfig({
+// getViteConfig lets tests import .astro components (rendered with the Astro container API).
+export default getViteConfig({
   test: {
     // tests/: build-output tests. contentful/: Contentful migration unit tests (pure, no build).
     include: ['tests/**/*.test.ts', 'contentful/**/*.test.ts'],
