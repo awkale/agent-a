@@ -55,9 +55,9 @@ typings/
 .env
 .contentful.json
 
-# gatsby files
-.cache/
-public
+# Astro build output and generated types
+dist/
+.astro/
 
 # Mac files
 .DS_Store
@@ -68,8 +68,6 @@ yarn-error.log
 .pnp.js
 # Yarn Integrity file
 .yarn-integrity
-
-src/gatsby-types.d.ts
 
 # Local Netlify folder
 .netlify

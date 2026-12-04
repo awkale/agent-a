@@ -1,0 +1,50 @@
+---
+import '../styles/global.css'
+import Analytics from '../components/Analytics.astro'
+import Footer from '../components/Footer.astro'
+import Nav from '../components/Nav.astro'
+import Seo, { type Props as SeoProps } from '../components/Seo.astro'
+
+/** Every page renders inside this layout. SEO props are required per page. */
+export type Props = SeoProps
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#d22630" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link
+      rel="preload"
+      href="/fonts/n27-regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/univers-55-roman.woff"
+      as="font"
+      type="font/woff"
+      crossorigin
+    />
+    <Seo {...Astro.props} />
+    <Analytics />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:bg-paper focus:px-4 focus:py-2 focus:text-ink"
+    >
+      Skip to content
+    </a>
+    <Nav />
+    <main id="main" class="mx-auto w-full max-w-6xl flex-1 px-4 py-12 md:py-20">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,89 @@
+/**
+ * Contentful content source. The ONLY file allowed to import the Contentful SDK.
+ * Maps Contentful entries to domain types; nothing Contentful-shaped leaves this file.
+ */
+import { createClient, type Asset, type EntryFieldTypes } from 'contentful'
+import type { Agent, ContentSource, Image } from './types'
+
+/** Existing Contentful type `agents`, displayed as Agent. */
+interface AgentsSkeleton {
+  contentTypeId: 'agents'
+  fields: {
+    firstName: EntryFieldTypes.Symbol
+    lastName: EntryFieldTypes.Symbol
+    title: EntryFieldTypes.Symbol
+    bio: EntryFieldTypes.Text
+    headshot: EntryFieldTypes.AssetLink
+    order: EntryFieldTypes.Integer
+  }
+}
+
+const HEADSHOT_WIDTH = 800
+
+export function createContentfulSource(env: {
+  spaceId: string | undefined
+  accessToken: string | undefined
+}): ContentSource {
+  if (!env.spaceId || !env.accessToken) {
+    throw new Error(
+      'Contentful credentials missing: set CONTENTFUL_SPACE_ID and CONTENTFUL_ACCESS_TOKEN, ' +
+        'or set CONTENT_SOURCE=fixtures to build from fixture content.'
+    )
+  }
+  const client = createClient({
+    space: env.spaceId,
+    accessToken: env.accessToken,
+  }).withoutUnresolvableLinks
+
+  return {
+    async getAgents() {
+      const { items } = await client.getEntries<AgentsSkeleton>({
+        content_type: 'agents',
+        limit: 1000,
+      })
+      return items
+        .slice()
+        .sort(
+          (a, b) =>
+            (a.fields.order ?? Number.MAX_SAFE_INTEGER) -
+            (b.fields.order ?? Number.MAX_SAFE_INTEGER)
+        )
+        .flatMap((entry): Agent[] => {
+          const { firstName, lastName, title, bio, headshot } = entry.fields
+          const name = [firstName, lastName].filter(Boolean).join(' ')
+          const image =
+            headshot && toImage(headshot, `${name}, headshot`, HEADSHOT_WIDTH)
+          if (!image) return [] // An Agent without a headshot is not ready to show.
+          return [
+            {
+              id: entry.sys.id,
+              name,
+              title: title ?? '',
+              bio: bio ?? '',
+              headshot: image,
+            },
+          ]
+        })
+    },
+  }
+}
+
+/** Builds a resized WebP via the Contentful Images API. */
+function toImage(
+  asset: Asset<'WITHOUT_UNRESOLVABLE_LINKS'>,
+  fallbackAlt: string,
+  maxWidth: number
+): Image | undefined {
+  const file = asset.fields.file
+  const size = file?.details.image
+  if (!file?.url || !size) return undefined
+  const width = Math.min(maxWidth, size.width)
+  const height = Math.round((size.height * width) / size.width)
+  const description = asset.fields.description?.trim()
+  return {
+    url: `https:${file.url}?w=${width}&fm=webp&q=80`,
+    alt: description || fallbackAlt,
+    width,
+    height,
+  }
+}

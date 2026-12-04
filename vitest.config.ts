@@ -2,7 +2,9 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   test: {
-    // Contentful migration unit tests (AWK-94). Pure: no build, no network.
-    include: ['contentful/**/*.test.ts'],
+    // tests/: build-output tests. contentful/: Contentful migration unit tests (pure, no build).
+    include: ['tests/**/*.test.ts', 'contentful/**/*.test.ts'],
+    // Builds the site once into dist/ with fixture content before the build-output tests run.
+    globalSetup: ['tests/build/global-setup.ts'],
   },
 })

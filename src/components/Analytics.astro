@@ -1,0 +1,13 @@
+---
+import { GA4_MEASUREMENT_ID } from '../site'
+
+// Global gtag() so later code can send events with window.gtag(...).
+const init = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA4_MEASUREMENT_ID}');`
+---
+
+<script
+  is:inline
+  async
+  src={`https://www.googletagmanager.com/gtag/js?id=${GA4_MEASUREMENT_ID}`}
+></script>
+<script is:inline set:html={init} />

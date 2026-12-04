@@ -1,0 +1,20 @@
+---
+// Placeholder homepage until the homepage ticket replaces it.
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { SITE_NAME } from '../site'
+---
+
+<BaseLayout title={SITE_NAME}>
+  <h1 class="font-brand text-5xl tracking-tight md:text-8xl">
+    Truth. Ideas. <span class="text-red">Courage.</span>
+  </h1>
+  <p class="mt-8 max-w-2xl text-xl">
+    Agent A is a brand innovation studio in Brooklyn. We merge curiosity,
+    insight and imagination to help brands matter.
+  </p>
+  <p class="mt-8">
+    <a class="hover:text-red text-xl underline" href="/team">
+      Meet the Agents
+    </a>
+  </p>
+</BaseLayout>

@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { getAgents } from '../lib/content'
+
+const agents = await getAgents()
+const paragraphs = (text: string) =>
+  text
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+---
+
+<BaseLayout
+  title="Team"
+  description="Meet the Agents: the strategists, designers and inventors behind Agent A."
+>
+  <h1 class="font-brand mb-12 text-5xl tracking-tight md:mb-20 md:text-8xl">
+    The Agents
+  </h1>
+
+  <div class="grid gap-x-12 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+    {agents.map((agent) => (
+      <article class="flex flex-col">
+        <img
+          src={agent.headshot.url}
+          alt={agent.headshot.alt}
+          width={agent.headshot.width}
+          height={agent.headshot.height}
+          loading="lazy"
+          decoding="async"
+          class="border-red mb-8 aspect-square w-full border-b-8 object-cover grayscale"
+        />
+        <h2 class="font-brand text-3xl leading-none">{agent.name}</h2>
+        <p class="text-cool-gray-6 mt-2 text-lg">{agent.title}</p>
+        {agent.bio && (
+          <details class="group mt-6">
+            <summary class="hover:text-red cursor-pointer text-sm tracking-widest uppercase">
+              <span class="group-open:hidden">Read bio</span>
+              <span class="hidden group-open:inline">Hide bio</span>
+              <span class="sr-only"> for {agent.name}</span>
+            </summary>
+            <div class="mt-4 space-y-4 text-lg leading-normal">
+              {paragraphs(agent.bio).map((p) => (
+                <p>{p}</p>
+              ))}
+            </div>
+          </details>
+        )}
+      </article>
+    ))}
+  </div>
+</BaseLayout>
