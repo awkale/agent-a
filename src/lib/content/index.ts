@@ -7,7 +7,14 @@
  */
 import type { Agent, ContentSource, Pillar } from './types'
 
-export type { Agent, Image, Pillar } from './types'
+export type {
+  Agent,
+  Image,
+  Photo,
+  PhotoKind,
+  PhotoSource,
+  Pillar,
+} from './types'
 
 let source: Promise<ContentSource> | undefined
 

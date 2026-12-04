@@ -21,6 +21,38 @@ export interface Agent {
   headshot: Image
 }
 
+/**
+ * What a Photo shows, which limits where it may be used:
+ * - studio: Agent A's own photos of its people at work (used only with consent)
+ * - atmosphere: stock (city, texture, objects, culture); never stands for
+ *   Agents, Clients or Agent A at work, and never appears on Case Studies
+ */
+export type PhotoKind = 'studio' | 'atmosphere'
+
+/** One rendition of a Photo at a given pixel width. */
+export interface PhotoSource {
+  url: string
+  width: number
+}
+
+/**
+ * A photograph in Agent A's photo treatment (see components/Photo.astro).
+ * The source file is untreated; black-and-white or duotone is applied in CSS.
+ */
+export interface Photo {
+  id: string
+  /** Never empty. */
+  alt: string
+  kind: PhotoKind
+  /** The same image at several widths, smallest first. At least one. */
+  sources: PhotoSource[]
+  /** Intrinsic size of the original, for its aspect ratio. */
+  width: number
+  height: number
+  /** Photographer credit, e.g. for Unsplash. */
+  credit?: { name: string; url?: string }
+}
+
 /** One numbered part of Agent A's approach. */
 export interface Pillar {
   id: string
@@ -29,6 +61,7 @@ export interface Pillar {
   name: string
   /** Plain text. */
   description: string
+  headerPhoto?: Photo
 }
 
 /** Everything a content source must provide. Add a read here, then to each source. */
