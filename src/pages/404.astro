@@ -1,0 +1,19 @@
+---
+import StaggeredText from '../components/StaggeredText.astro'
+import BaseLayout from '../layouts/BaseLayout.astro'
+---
+
+<BaseLayout
+  title="Page not found"
+  description="This page doesn't exist. It may have moved in the new Agent A site."
+>
+  <h1 class="font-brand mb-10 text-5xl tracking-tight md:text-8xl">
+    <StaggeredText text="Page not found" />
+  </h1>
+  <p class="mb-8 text-xl">This trail has gone cold.</p>
+  <p>
+    <a class="decoration-red hover:decoration-4 text-xl underline underline-offset-4" href="/">
+      Return home
+    </a>
+  </p>
+</BaseLayout>

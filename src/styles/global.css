@@ -1,28 +1,97 @@
-@import "./fonts.css";
-@import "tailwindcss/base";
-@import "tailwindcss/components";
-@import "tailwindcss/utilities";
+@import 'tailwindcss';
 
-html, body {
-  height: 100vh;
-  color: #f8f9fa;
+/* Self-hosted brand fonts (files in public/fonts, preloaded in BaseLayout). */
+@font-face {
+  font-family: 'N27';
+  src: url('/fonts/n27-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
-body {
-  background-color: #212529;
+@font-face {
+  font-family: 'Univers';
+  src: url('/fonts/univers-55-roman.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
+@theme {
+  /* Brand red is for large display text only (>= 24px): 3.4:1 on ink, AA for large text. */
+  --color-red: #d22630;
+  /* Ink is dark enough that brand red on it passes AA for large text (3:1). */
+  --color-ink: #16181b;
+  --color-paper: #f8f9fa;
+  --color-cool-gray-1: #d9d9d6;
+  --color-cool-gray-6: #a7a8aa;
+  --color-cool-gray-11: #53565a;
 
-p::selection {
-  background: theme('colors.red');
+  --font-sans: 'Univers', ui-sans-serif, system-ui, sans-serif;
+  --font-brand: 'N27', 'Univers', ui-sans-serif, sans-serif;
 }
 
-header,
-main,
-footer {
-  position: relative;
+@layer base {
+  html {
+    @apply bg-ink font-sans text-paper antialiased;
+  }
+
+  ::selection {
+    @apply bg-red text-paper;
+  }
+
+  /* Always-visible focus. The outline takes the text colour, so it contrasts
+     wherever that text does (paper on ink and on red, red on ink). */
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
 }
 
-main {
-  min-height: 600px;
+/*
+ * Motion (CSS only). Everything is inside a prefers-reduced-motion:
+ * no-preference query, so with reduced motion turned on nothing animates and
+ * all content is simply shown.
+ *
+ * - [data-stagger-item]: entrance for large headlines (the Values, page h1s).
+ *   Set --i on each item (0, 1, 2...) to stagger them. See StaggeredText.astro.
+ * - [data-reveal]: a subtle rise-and-fade as a section scrolls into view.
+ *   Uses scroll-driven animations; browsers without them show content as is.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.4em);
+    }
+  }
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(2.5rem);
+    }
+  }
+
+  [data-stagger-item] {
+    display: inline-block;
+    animation: rise-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 110ms);
+  }
+
+  li[data-stagger-item] {
+    display: list-item;
+  }
+
+  @supports (animation-timeline: view()) {
+    /* Longhands on purpose: animation-timeline cannot be set in the shorthand,
+       and the CSS minifier would fold a shorthand + timeline into one. */
+    [data-reveal] {
+      animation-name: reveal;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
 }

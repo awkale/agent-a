@@ -1,0 +1,225 @@
+---
+import CaseStudyMedia from '../components/CaseStudyMedia.astro'
+import ContentImage from '../components/ContentImage.astro'
+import Photo from '../components/Photo.astro'
+import Testimonials from '../components/Testimonials.astro'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import {
+  getFeaturedCaseStudies,
+  getHomepagePhotos,
+  getHomepageTestimonials,
+  getLogoWallClients,
+  getPillars,
+  getTeaserAgents,
+  pillarLabel,
+} from '../lib/content'
+import { SITE_NAME } from '../site'
+
+const [pillars, featuredCaseStudies, logoWallClients, testimonials, teaserAgents, photos] =
+  await Promise.all([
+    getPillars(),
+    getFeaturedCaseStudies(),
+    getLogoWallClients(),
+    getHomepageTestimonials(),
+    getTeaserAgents(),
+    getHomepagePhotos(),
+  ])
+
+const VALUES = ['Truth', 'Ideas', 'Courage'] as const
+const [firstBreak, secondBreak] = photos.breaks
+
+// Layered hero grid: each Photo has its own place, ratio and treatment.
+const heroLayout = [
+  { ratio: '4:5', treatment: 'mono', class: 'col-span-4 col-start-1 row-start-1' },
+  { ratio: '1:1', treatment: 'duotone', class: 'relative z-10 col-span-3 col-start-4 row-start-1 mt-24 md:mt-32' },
+  { ratio: '3:2', treatment: 'mono', class: 'col-span-4 col-start-2 row-start-2 -mt-12 md:-mt-20' },
+] as const
+---
+
+<BaseLayout title={SITE_NAME}>
+  <section data-section="hero" aria-labelledby="hero-heading" class="grid gap-12 lg:grid-cols-2 lg:gap-16">
+    <div>
+      <ul data-values class="font-brand text-red text-7xl leading-none tracking-tight uppercase sm:text-8xl xl:text-9xl">
+        {VALUES.map((value, i) => <li data-stagger-item style={`--i: ${i}`}>{value}</li>)}
+      </ul>
+      <h1 id="hero-heading" class="mt-10 text-2xl leading-snug md:text-3xl">
+        Agent A is a Brooklyn-based brand and innovation studio.
+      </h1>
+      <p class="text-cool-gray-1 mt-6 text-lg leading-relaxed md:text-xl">
+        We’re multicultural moderators, researchers, brand strategists,
+        creatives and designers working with some of the world’s leading
+        brands. We merge consumer and cultural insights with imagination,
+        curiosity and a healthy obsession with facts to unlock growth.
+      </p>
+    </div>
+    {photos.hero.length > 0 && (
+      <div class="grid grid-cols-6 self-start">
+        {photos.hero.map((photo, i) => (
+          <Photo
+            photo={photo}
+            ratio={heroLayout[i]!.ratio}
+            treatment={heroLayout[i]!.treatment}
+            priority={i === 0}
+            sizes="(min-width: 1024px) 380px, 66vw"
+            class={heroLayout[i]!.class}
+          />
+        ))}
+      </div>
+    )}
+  </section>
+
+  <section data-section="pillars" data-reveal aria-labelledby="pillars-heading" class="mt-24 md:mt-40">
+    <h2 id="pillars-heading" class="font-brand text-4xl tracking-tight md:text-6xl">
+      How we operate
+    </h2>
+    <ol class="mt-12 grid gap-12 md:grid-cols-2 md:gap-16 xl:grid-cols-4">
+      {pillars.map((pillar) => (
+        <li class="border-cool-gray-11 border-t pt-6">
+          <span data-pillar-number class="font-brand text-red block text-5xl leading-none">
+            {pillarLabel(pillar)}
+          </span>
+          <h3 class="font-brand mt-4 text-2xl">{pillar.name}</h3>
+          <p class="text-cool-gray-1 mt-3 text-lg leading-relaxed">{pillar.description}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="mt-12">
+      <a href="/approach" class="text-lg underline underline-offset-4 hover:no-underline">
+        Our approach, in depth
+      </a>
+    </p>
+  </section>
+
+  {firstBreak && (
+    <div data-photo-break data-reveal class="mt-24 md:mt-40">
+      <Photo photo={firstBreak} ratio="3:2" sizes="(min-width: 1152px) 1120px, calc(100vw - 2rem)" />
+    </div>
+  )}
+
+  {featuredCaseStudies.length > 0 && (
+    <section
+      data-section="featured-case-studies"
+      data-reveal
+      aria-labelledby="featured-heading"
+      class="mt-24 md:mt-40"
+    >
+      <h2 id="featured-heading" class="font-brand text-4xl tracking-tight md:text-6xl">
+        Missions accomplished
+      </h2>
+      <div class="mt-12 grid gap-x-12 gap-y-16 md:grid-cols-2">
+        {featuredCaseStudies.map((caseStudy) => (
+          <article class="group relative flex flex-col">
+            <CaseStudyMedia
+              media={caseStudy.heroMedia}
+              still
+              sizes="(min-width: 768px) 540px, 100vw"
+              class="border-red mb-6 aspect-[4/3] border-b-8 object-cover"
+            >
+              <div
+                slot="fallback"
+                aria-hidden="true"
+                class="bg-cool-gray-11 border-red mb-6 aspect-[4/3] border-b-8"
+              />
+            </CaseStudyMedia>
+            <p class="text-cool-gray-6 text-sm tracking-widest uppercase">
+              {caseStudy.client.name}
+            </p>
+            <h3 class="font-brand group-hover:text-red mt-2 text-3xl leading-tight">
+              <a href={`/work/${caseStudy.slug}/`} class="after:absolute after:inset-0">
+                {caseStudy.title}
+              </a>
+            </h3>
+            <p class="text-cool-gray-1 mt-3 text-lg leading-relaxed">{caseStudy.summary}</p>
+          </article>
+        ))}
+      </div>
+      <p class="mt-12">
+        <a href="/work" class="text-lg underline underline-offset-4 hover:no-underline">
+          All our work
+        </a>
+      </p>
+    </section>
+  )}
+
+  {secondBreak && (
+    <div data-photo-break data-reveal class="mt-24 md:mt-40">
+      <Photo
+        photo={secondBreak}
+        ratio="3:2"
+        treatment="duotone"
+        sizes="(min-width: 1152px) 1120px, calc(100vw - 2rem)"
+      />
+    </div>
+  )}
+
+  {logoWallClients.length > 0 && (
+    <section data-section="logo-wall" data-reveal aria-labelledby="logo-wall-heading" class="mt-24 md:mt-40">
+      <h2 id="logo-wall-heading" class="font-brand text-4xl tracking-tight md:text-6xl">
+        Who we’ve worked with
+      </h2>
+      <ul class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+        {logoWallClients.map((client) => (
+          <li class="bg-paper flex aspect-[3/2] items-center justify-center p-6">
+            <ContentImage
+              image={client.logo}
+              sizes="(min-width: 80rem) 10rem, (min-width: 40rem) 30vw, 45vw"
+              class="max-h-full w-auto object-contain grayscale"
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <Testimonials testimonials={testimonials} />
+
+  {teaserAgents.length > 0 && (
+    <section data-section="agents" data-reveal aria-labelledby="agents-heading" class="mt-24 md:mt-40">
+      <h2 id="agents-heading" class="font-brand text-4xl tracking-tight md:text-6xl">
+        The Agents
+      </h2>
+      <ul class="mt-12 grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4 lg:gap-x-12">
+        {teaserAgents.map((agent) => (
+          <li>
+            <ContentImage
+              image={agent.headshot}
+              sizes="(min-width: 64rem) 16rem, 50vw"
+              class="border-red mb-4 aspect-square w-full border-b-8 object-cover grayscale"
+            />
+            <h3 class="font-brand text-2xl leading-none">{agent.name}</h3>
+            <p class="text-cool-gray-6 mt-2">{agent.title}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-12">
+        <a href="/team" class="text-lg underline underline-offset-4 hover:no-underline">
+          Meet all the Agents
+        </a>
+      </p>
+    </section>
+  )}
+
+  <section
+    data-section="lets-talk"
+    data-reveal
+    aria-labelledby="lets-talk-heading"
+    class="mt-24 grid items-center gap-12 md:mt-40 md:grid-cols-2"
+  >
+    <div>
+      <h2 id="lets-talk-heading" class="text-cool-gray-1 text-2xl md:text-3xl">
+        Have a brand that needs to matter more?
+      </h2>
+      <p class="mt-6">
+        <a
+          href="/contact"
+          class="font-brand text-red inline-block text-6xl leading-none tracking-tight hover:underline md:text-8xl"
+        >
+          Let’s talk
+        </a>
+      </p>
+    </div>
+    {photos.letsTalk && (
+      <Photo photo={photos.letsTalk} ratio="4:5" sizes="(min-width: 768px) 540px, 100vw" />
+    )}
+  </section>
+</BaseLayout>

@@ -1,0 +1,160 @@
+/**
+ * The content module: the single entry point pages use to read site content.
+ *
+ * The source is chosen at build time by CONTENT_SOURCE:
+ *   - "fixtures": local fixture content (tests, builds without credentials)
+ *   - unset:      Contentful, using CONTENTFUL_SPACE_ID and CONTENTFUL_ACCESS_TOKEN
+ */
+import type {
+  Agent,
+  CaseStudy,
+  CaseStudyWithNext,
+  ContentSource,
+  HomepagePhotos,
+  Image,
+  LogoWallClient,
+  Photo,
+  PhotoPlacement,
+  Pillar,
+  Testimonial,
+} from './types'
+
+export type {
+  Agent,
+  CaseStudy,
+  CaseStudyWithNext,
+  Client,
+  HomepagePhotos,
+  Image,
+  ImageSource,
+  LogoWallClient,
+  Media,
+  Photo,
+  PhotoKind,
+  PhotoPlacement,
+  Pillar,
+  RichTextBlock,
+  RichTextInline,
+  Testimonial,
+} from './types'
+
+let source: Promise<ContentSource> | undefined
+
+/** Shell env wins; import.meta.env covers values Astro loads from a local .env file. */
+function env(name: string): string | undefined {
+  return process.env[name] ?? import.meta.env[name]
+}
+
+function contentSource(): Promise<ContentSource> {
+  source ??=
+    env('CONTENT_SOURCE') === 'fixtures'
+      ? import('./fixtures').then((m) => m.fixtureSource)
+      : import('./contentful').then((m) =>
+          m.createContentfulSource({
+            spaceId: env('CONTENTFUL_SPACE_ID'),
+            accessToken: env('CONTENTFUL_ACCESS_TOKEN'),
+          })
+        )
+  return source
+}
+
+/** All Agents, in the editor-defined order. */
+export async function getAgents(): Promise<Agent[]> {
+  return (await contentSource()).getAgents()
+}
+
+const TEASER_AGENTS = 4
+
+/** The Agents in the homepage teaser: the first four, in the editor-defined order. */
+export async function getTeaserAgents(): Promise<Agent[]> {
+  return (await getAgents()).slice(0, TEASER_AGENTS)
+}
+
+/** All Pillars of the approach, in the editor-defined order, numbered from 1. */
+export async function getPillars(): Promise<Pillar[]> {
+  return (await contentSource()).getPillars()
+}
+
+/** A Pillar's number as shown on the site: two digits, e.g. 01, 02… */
+export function pillarLabel(pillar: Pick<Pillar, 'number'>): string {
+  return String(pillar.number).padStart(2, '0')
+}
+
+/** An image's renditions as a `srcset` attribute: `<url> <width>w`, smallest first. */
+export function srcset(image: Image): string {
+  return image.sources.map((source) => `${source.url} ${source.width}w`).join(', ')
+}
+
+/** All Case Studies, in sort order. Empty until the Case Study content type exists. */
+export async function getCaseStudies(): Promise<CaseStudy[]> {
+  return (await contentSource()).getCaseStudies()
+}
+
+/** The Case Studies an editor marked as featured, in sort order. */
+export async function getFeaturedCaseStudies(): Promise<CaseStudy[]> {
+  return (await getCaseStudies()).filter((caseStudy) => caseStudy.featured)
+}
+
+/**
+ * The Clients on the logo wall: those set to show on it that have a logo,
+ * alphabetically. Empty until the Client content type exists.
+ */
+export async function getLogoWallClients(): Promise<LogoWallClient[]> {
+  return (await (await contentSource()).getClients())
+    .filter((client): client is LogoWallClient => Boolean(client.showOnLogoWall && client.logo))
+    .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))
+}
+
+const HERO_PHOTOS = 3
+const PHOTO_BREAKS = 2
+
+/**
+ * The homepage's Photos, where editors placed them: up to three in the hero grid,
+ * up to two section breaks and one beside "Let's talk". Within a placement,
+ * Photos go by placement order, then oldest upload first.
+ */
+export async function getHomepagePhotos(): Promise<HomepagePhotos> {
+  const photos = await (await contentSource()).getPhotos()
+  const placed = (placement: PhotoPlacement) =>
+    photos
+      .filter((photo) => photo.placement === placement)
+      // Stable sort: equal placement orders keep upload order.
+      .sort((a, b) => (a.placementOrder ?? Number.MAX_SAFE_INTEGER) - (b.placementOrder ?? Number.MAX_SAFE_INTEGER))
+  const [letsTalk]: (Photo | undefined)[] = placed('letsTalk')
+  return {
+    hero: placed('hero').slice(0, HERO_PHOTOS),
+    breaks: placed('sectionBreak').slice(0, PHOTO_BREAKS),
+    ...(letsTalk && { letsTalk }),
+  }
+}
+
+/** Fewer Testimonials than this and the homepage section would look thin. */
+const MIN_HOMEPAGE_TESTIMONIALS = 3
+
+/**
+ * The Testimonials for the homepage, oldest first: all published ones once
+ * there are at least three, otherwise none (the section is then left out).
+ */
+export async function getHomepageTestimonials(): Promise<Testimonial[]> {
+  const testimonials = await (await contentSource()).getTestimonials()
+  return testimonials.length >= MIN_HOMEPAGE_TESTIMONIALS ? testimonials : []
+}
+
+/**
+ * One Case Study by slug, plus the next one in sort order (the last wraps to
+ * the first). Undefined when no Case Study has that slug.
+ */
+export async function getCaseStudy(slug: string): Promise<CaseStudyWithNext | undefined> {
+  return withNext(await getCaseStudies()).find(({ caseStudy }) => caseStudy.slug === slug)
+}
+
+function withNext(caseStudies: CaseStudy[]): CaseStudyWithNext[] {
+  return caseStudies.map((caseStudy, i) => {
+    const { heroMedia } = caseStudy
+    return {
+      caseStudy,
+      next: caseStudies[(i + 1) % caseStudies.length]!,
+      ...(heroMedia?.kind === 'image' && { shareImage: heroMedia.image }),
+    }
+  })
+}

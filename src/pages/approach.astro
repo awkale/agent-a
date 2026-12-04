@@ -1,0 +1,45 @@
+---
+import LetsTalk from '../components/LetsTalk.astro'
+import Photo from '../components/Photo.astro'
+import StaggeredText from '../components/StaggeredText.astro'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { getPillars, pillarLabel } from '../lib/content'
+
+const pillars = await getPillars()
+---
+
+<BaseLayout
+  title="Approach"
+  description="How Agent A works: global research, brand strategy, creative and innovation, one Pillar at a time."
+>
+  <h1 class="font-brand mb-12 text-5xl tracking-tight md:mb-24 md:text-8xl">
+    <StaggeredText text="Our approach" />
+  </h1>
+
+  <ol class="space-y-16 md:space-y-24">
+    {pillars.map((pillar) => (
+      <li data-reveal class="grid gap-4 md:grid-cols-[1fr_2fr] md:gap-12">
+        {pillar.headerPhoto && (
+          <Photo
+            photo={pillar.headerPhoto}
+            ratio="3:2"
+            sizes="(min-width: 1152px) 1120px, calc(100vw - 2rem)"
+            class="mb-4 md:col-span-2 md:mb-8"
+          />
+        )}
+        <div>
+          <span
+            data-pillar-number
+            class="font-brand text-red block text-5xl leading-none md:text-7xl"
+          >
+            {pillarLabel(pillar)}
+          </span>
+          <h2 class="font-brand mt-4 text-3xl md:text-5xl">{pillar.name}</h2>
+        </div>
+        <p class="text-2xl leading-relaxed md:text-3xl">{pillar.description}</p>
+      </li>
+    ))}
+  </ol>
+
+  <LetsTalk />
+</BaseLayout>

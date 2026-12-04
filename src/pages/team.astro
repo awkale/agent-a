@@ -1,0 +1,48 @@
+---
+import ContentImage from '../components/ContentImage.astro'
+import LetsTalk from '../components/LetsTalk.astro'
+import StaggeredText from '../components/StaggeredText.astro'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { getAgents } from '../lib/content'
+
+const agents = await getAgents()
+---
+
+<BaseLayout
+  title="Team"
+  description="Meet the Agents: the strategists, designers and inventors behind Agent A."
+>
+  <h1 class="font-brand mb-12 text-5xl tracking-tight md:mb-20 md:text-8xl">
+    <StaggeredText text="The Agents" />
+  </h1>
+
+  <div class="grid gap-x-12 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
+    {agents.map((agent) => (
+      <article data-reveal class="flex flex-col">
+        <ContentImage
+          image={agent.headshot}
+          sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 50vw, 100vw"
+          class="border-red mb-8 aspect-square w-full border-b-8 object-cover grayscale"
+        />
+        <h2 class="font-brand text-3xl leading-none">{agent.name}</h2>
+        <p class="text-cool-gray-6 mt-2 text-lg">{agent.title}</p>
+        {agent.bio.length > 0 && (
+          <details class="group mt-6">
+            <summary class="decoration-red cursor-pointer text-sm tracking-widest uppercase underline-offset-4 hover:underline">
+              <span class="group-open:hidden">Read bio</span>
+              <span class="hidden group-open:inline">Hide bio</span>
+              <span class="sr-only"> for {agent.name}</span>
+            </summary>
+            <div class="mt-4 space-y-4 text-lg leading-normal">
+              {agent.bio.map((p) => (
+                <p>{p}</p>
+              ))}
+            </div>
+          </details>
+        )}
+      </article>
+    ))}
+  </div>
+
+  <LetsTalk />
+</BaseLayout>

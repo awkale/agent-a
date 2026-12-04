@@ -1,0 +1,46 @@
+---
+import type { Media } from '../lib/content'
+import ContentImage from './ContentImage.astro'
+
+/**
+ * A Case Study's image or video. Images are responsive (srcset/sizes) and lazy
+ * unless `eager` (the hero). Videos play inline with native controls.
+ *
+ * With `still` (for cards), only an image is shown: when the media is a video
+ * or missing, the `fallback` slot renders instead (or nothing).
+ */
+export interface Props {
+  media: Media | undefined
+  /** The `sizes` attribute: how wide the image renders at each breakpoint. */
+  sizes: string
+  /** Load immediately: for above-the-fold media such as the hero. */
+  eager?: boolean
+  /** Show only an image; otherwise the `fallback` slot. */
+  still?: boolean
+  class?: string
+}
+
+const { media, sizes, eager = false, still = false, class: className } = Astro.props
+---
+
+{media?.kind === 'image' ? (
+  <ContentImage
+    image={media.image}
+    sizes={sizes}
+    eager={eager}
+    class={['h-auto w-full', className].filter(Boolean).join(' ')}
+  />
+) : media?.kind === 'video' && !still ? (
+  <video
+    controls
+    playsinline
+    preload="metadata"
+    aria-label={media.title}
+    class:list={['w-full', className]}
+  >
+    <source src={media.url} type={media.mimeType} />
+    <a href={media.url}>Watch {media.title}</a>
+  </video>
+) : (
+  <slot name="fallback" />
+)}

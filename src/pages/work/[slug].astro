@@ -1,0 +1,122 @@
+---
+import type { GetStaticPaths } from 'astro'
+import CaseStudyMedia from '../../components/CaseStudyMedia.astro'
+import RichText from '../../components/RichText.astro'
+import StaggeredText from '../../components/StaggeredText.astro'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { getCaseStudies, getCaseStudy } from '../../lib/content'
+
+export const getStaticPaths = (async () => {
+  const caseStudies = await getCaseStudies()
+  return caseStudies.map(({ slug }) => ({ params: { slug } }))
+}) satisfies GetStaticPaths
+
+const found = await getCaseStudy(Astro.params.slug)
+if (!found) throw new Error(`No Case Study with slug "${Astro.params.slug}"`)
+const { caseStudy, next, shareImage } = found
+const { heroMedia } = caseStudy
+---
+
+<BaseLayout
+  title={`${caseStudy.title} for ${caseStudy.client.name}`}
+  description={caseStudy.summary}
+  image={shareImage?.url}
+>
+  <article>
+    <header class="mb-12 md:mb-16">
+      <p class="text-cool-gray-6 text-sm tracking-widest uppercase">
+        <a href="/work" class="decoration-red underline-offset-4 hover:underline">
+          Missions Accomplished
+        </a>
+        <span aria-hidden="true"> / </span>
+        <span>{caseStudy.client.name}</span>
+      </p>
+      <h1 class="font-brand mt-4 text-5xl tracking-tight md:text-7xl">
+        <StaggeredText text={caseStudy.title} />
+      </h1>
+    </header>
+
+    {heroMedia && (
+      <div data-hero class="border-red mb-12 border-b-8 md:mb-16">
+        <CaseStudyMedia
+          media={heroMedia}
+          sizes="(min-width: 72rem) 70rem, 100vw"
+          eager
+        />
+      </div>
+    )}
+
+    <div data-reveal class="grid gap-12 md:grid-cols-[2fr_1fr]">
+      <p class="text-2xl leading-relaxed md:text-3xl">{caseStudy.summary}</p>
+      <dl class="space-y-6">
+        <div>
+          <dt class="text-cool-gray-6 text-sm tracking-widest uppercase">
+            Client
+          </dt>
+          <dd class="font-brand mt-1 text-xl">{caseStudy.client.name}</dd>
+        </div>
+        {caseStudy.capabilities.length > 0 && (
+          <div>
+            <dt class="text-cool-gray-6 text-sm tracking-widest uppercase">
+              Capabilities
+            </dt>
+            <dd class="mt-1">
+              <ul data-capabilities class="space-y-1 text-lg">
+                {caseStudy.capabilities.map((capability) => (
+                  <li>{capability}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        )}
+      </dl>
+    </div>
+
+    {caseStudy.body.length > 0 && (
+      <div
+        data-case-study-body
+        data-reveal
+        class="mt-16 max-w-3xl space-y-6 text-lg leading-relaxed md:mt-24"
+      >
+        <RichText blocks={caseStudy.body} />
+      </div>
+    )}
+
+    {caseStudy.gallery.length > 0 && (
+      <section data-gallery aria-label="Gallery" class="mt-16 md:mt-24">
+        <ul class="grid gap-8 md:grid-cols-2">
+          {caseStudy.gallery.map((media) => (
+            <li data-reveal>
+              <CaseStudyMedia
+                media={media}
+                sizes="(min-width: 72rem) 34rem, (min-width: 48rem) 50vw, 100vw"
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </article>
+
+  <nav
+    aria-label="Case Studies"
+    data-reveal
+    class="border-cool-gray-11 mt-24 grid gap-12 border-t pt-12 md:grid-cols-2"
+  >
+    <a href="/contact" class="font-brand text-red text-4xl hover:underline">
+      Let’s talk
+    </a>
+    <a
+      data-next-case-study
+      href={`/work/${next.slug}/`}
+      class="group md:text-right"
+    >
+      <span class="text-cool-gray-6 block text-sm tracking-widest uppercase">
+        Next mission
+      </span>
+      <span class="font-brand group-hover:text-red mt-2 block text-3xl">
+        {next.title}
+      </span>
+    </a>
+  </nav>
+</BaseLayout>

@@ -1,0 +1,57 @@
+---
+import type { RichTextBlock } from '../lib/content'
+import CaseStudyMedia from './CaseStudyMedia.astro'
+import RichTextInlines from './RichTextInlines.astro'
+
+/** Renders rich-text blocks (a Case Study body). Text is escaped by Astro. */
+export interface Props {
+  blocks: RichTextBlock[]
+}
+
+const { blocks } = Astro.props
+---
+
+{blocks.map((block) =>
+  block.kind === 'paragraph' ? (
+    <p>
+      <RichTextInlines content={block.content} />
+    </p>
+  ) : block.kind === 'heading' && block.level === 2 ? (
+    <h2 class="font-brand text-red text-3xl md:text-4xl">
+      <RichTextInlines content={block.content} />
+    </h2>
+  ) : block.kind === 'heading' ? (
+    <h3 class="font-brand text-2xl">
+      <RichTextInlines content={block.content} />
+    </h3>
+  ) : block.kind === 'list' && block.ordered ? (
+    <ol class="list-decimal space-y-2 pl-6">
+      {block.items.map((item) => (
+        <li>
+          <Astro.self blocks={item} />
+        </li>
+      ))}
+    </ol>
+  ) : block.kind === 'list' ? (
+    <ul class="list-disc space-y-2 pl-6">
+      {block.items.map((item) => (
+        <li>
+          <Astro.self blocks={item} />
+        </li>
+      ))}
+    </ul>
+  ) : block.kind === 'quote' ? (
+    <blockquote class="border-red border-l-4 pl-6 italic">
+      <Astro.self blocks={block.blocks} />
+    </blockquote>
+  ) : block.kind === 'rule' ? (
+    <hr class="border-cool-gray-11" />
+  ) : (
+    <figure>
+      <CaseStudyMedia
+        media={block.media}
+        sizes="(min-width: 48rem) 48rem, 100vw"
+      />
+    </figure>
+  )
+)}
