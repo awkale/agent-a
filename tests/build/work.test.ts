@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest'
+
 import { fixtureCaseStudies } from '../../src/lib/content/fixtures/case-studies'
 import { distFileExists, loadPage, readDistFile } from './dist'
 
 const SITE = 'https://www.agent-a-ny.com'
-const [reserve, glow] = fixtureCaseStudies as [
-  (typeof fixtureCaseStudies)[number],
-  (typeof fixtureCaseStudies)[number],
-]
+const [reserve, glow] = fixtureCaseStudies as [(typeof fixtureCaseStudies)[number], (typeof fixtureCaseStudies)[number]]
 
 describe('/work', () => {
   const page = loadPage('/work')
@@ -18,11 +16,7 @@ describe('/work', () => {
 
   it('lists every Case Study card in sort order', () => {
     const titles = cards.map((_, el) => page(el).find('h2').text().trim()).get()
-    expect(titles).toEqual([
-      'Launching Northwind Reserve',
-      'Acme Glow skincare line',
-      'Northwind Spritz',
-    ])
+    expect(titles).toEqual(['Launching Northwind Reserve', 'Acme Glow skincare line', 'Northwind Spritz'])
   })
 
   it('shows Client, title and capabilities on each card, linking to the Case Study', () => {
@@ -45,9 +39,7 @@ describe('/work/<slug>', () => {
   })
 
   it('lists every Case Study page in the sitemap', () => {
-    expect(readDistFile('sitemap-0.xml')).toContain(
-      `<loc>${SITE}/work/acme-glow/</loc>`
-    )
+    expect(readDistFile('sitemap-0.xml')).toContain(`<loc>${SITE}/work/acme-glow/</loc>`)
   })
 
   describe('a Case Study with a body', () => {
@@ -61,11 +53,7 @@ describe('/work/<slug>', () => {
       const capabilities = page('main [data-capabilities] li')
         .map((_, el) => page(el).text().trim())
         .get()
-      expect(capabilities).toEqual([
-        'Brand Strategy',
-        'Innovation',
-        'Packaging',
-      ])
+      expect(capabilities).toEqual(['Brand Strategy', 'Innovation', 'Packaging'])
     })
 
     it('renders the rich-text body: headings, lists, embedded media and links', () => {
@@ -77,15 +65,9 @@ describe('/work/<slug>', () => {
           .get()
       ).toEqual(['The challenge', 'Our approach', 'The outcome'])
       expect(body.find('ol > li')).toHaveLength(2)
-      expect(body.find('strong').text()).toContain(
-        'Sold out in its first month.'
-      )
-      expect(
-        body.find('a[href="https://example.com/northwind-press"]').text()
-      ).toBe('Read the press coverage')
-      expect(body.find('img').attr('alt')).toBe(
-        'Northwind Reserve bottle on the bar'
-      )
+      expect(body.find('strong').text()).toContain('Sold out in its first month.')
+      expect(body.find('a[href="https://example.com/northwind-press"]').text()).toBe('Read the press coverage')
+      expect(body.find('img').attr('alt')).toBe('Northwind Reserve bottle on the bar')
     })
 
     it('shows the hero image', () => {
@@ -112,23 +94,18 @@ describe('/work/<slug>', () => {
       expect(video.attr('controls')).toBeDefined()
       expect(video.attr('playsinline')).toBeDefined()
       expect(video.attr('aria-label')).toBe('Northwind Reserve launch film')
-      expect(video.find('source').attr('src')).toBe(
-        'https://videos.ctfassets.net/fixture/northwind-launch-film.mp4'
-      )
+      expect(video.find('source').attr('src')).toBe('https://videos.ctfassets.net/fixture/northwind-launch-film.mp4')
       expect(video.find('source').attr('type')).toBe('video/mp4')
     })
 
     it('uses the hero image as the Open Graph and Twitter image', () => {
-      const heroUrl = (reserve.heroMedia as { image: { url: string } }).image
-        .url
+      const heroUrl = (reserve.heroMedia as { image: { url: string } }).image.url
       expect(page('meta[property="og:image"]').attr('content')).toBe(heroUrl)
       expect(page('meta[name="twitter:image"]').attr('content')).toBe(heroUrl)
     })
 
     it('uses the summary as the page description', () => {
-      expect(page('meta[name="description"]').attr('content')).toBe(
-        reserve.summary
-      )
+      expect(page('meta[name="description"]').attr('content')).toBe(reserve.summary)
     })
 
     it('links to the next Case Study', () => {
@@ -138,9 +115,7 @@ describe('/work/<slug>', () => {
     })
 
     it("has a Let's talk call to action to the contact page", () => {
-      const cta = page('main a').filter((_, el) =>
-        /let['’]s talk/i.test(page(el).text())
-      )
+      const cta = page('main a').filter((_, el) => /let['’]s talk/i.test(page(el).text()))
       expect(cta).toHaveLength(1)
       expect(cta.attr('href')).toBe('/contact')
     })
@@ -160,9 +135,7 @@ describe('/work/<slug>', () => {
     const page = loadPage('/work/northwind-spritz')
 
     it('links next to the first Case Study, wrapping around', () => {
-      expect(page('[data-next-case-study]').attr('href')).toBe(
-        '/work/northwind-reserve/'
-      )
+      expect(page('[data-next-case-study]').attr('href')).toBe('/work/northwind-reserve/')
     })
 
     it('plays its video hero media', () => {
@@ -173,9 +146,7 @@ describe('/work/<slug>', () => {
     })
 
     it('falls back to the default Open Graph image when the hero media is a video', () => {
-      expect(page('meta[property="og:image"]').attr('content')).toBe(
-        `${SITE}/images/og-default.png`
-      )
+      expect(page('meta[property="og:image"]').attr('content')).toBe(`${SITE}/images/og-default.png`)
     })
   })
 })

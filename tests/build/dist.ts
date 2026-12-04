@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
 import * as cheerio from 'cheerio'
 
 /** Helpers for asserting on the fixture build in dist/ (see global-setup.ts). */
@@ -24,9 +25,7 @@ export function readDistFile(file: string): string {
 
 /** Loads the HTML for a route, e.g. loadPage('/team') or loadPage('/404.html'). */
 export function loadPage(route: string): Page {
-  const file = route.endsWith('.html')
-    ? route.replace(/^\//, '')
-    : join(route.replace(/^\/|\/$/g, ''), 'index.html')
+  const file = route.endsWith('.html') ? route.replace(/^\//, '') : join(route.replace(/^\/|\/$/g, ''), 'index.html')
   return cheerio.load(readDistFile(file))
 }
 
@@ -42,7 +41,7 @@ export function allPages(): Array<[string, Page]> {
   }
   walk(distDir)
   return files.map((file) => [
-    '/' + relative(distDir, file).split(sep).join('/'),
+    `/${relative(distDir, file).split(sep).join('/')}`,
     cheerio.load(readFileSync(file, 'utf8')),
   ])
 }

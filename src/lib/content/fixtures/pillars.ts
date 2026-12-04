@@ -7,16 +7,14 @@ export const fixturePillars: Pillar[] = [
     id: 'pillar-research',
     number: 1,
     name: 'Global research',
-    description:
-      'We start with the truth: what people actually think, feel and do, everywhere your brand lives.',
+    description: 'We start with the truth: what people actually think, feel and do, everywhere your brand lives.',
     headerPhoto: fixturePhotos.cityAtDusk,
   },
   {
     id: 'pillar-strategy',
     number: 2,
     name: 'Brand strategy',
-    description:
-      'We turn insight into a clear point of view on where your brand should go next.',
+    description: 'We turn insight into a clear point of view on where your brand should go next.',
     headerPhoto: fixturePhotos.studioWhiteboard,
   },
   {
@@ -30,7 +28,6 @@ export const fixturePillars: Pillar[] = [
     id: 'pillar-innovation',
     number: 4,
     name: 'Innovation',
-    description:
-      'We prototype what comes next, from new products to new businesses.',
+    description: 'We prototype what comes next, from new products to new businesses.',
   },
 ]

@@ -31,7 +31,7 @@
 
 @layer base {
   html {
-    @apply bg-ink text-paper font-sans antialiased;
+    @apply bg-ink font-sans text-paper antialiased;
   }
 
   ::selection {

@@ -58,13 +58,11 @@ module.exports = function createPhoto(migration) {
   })
 
   photo.changeFieldControl('creditName', 'builtin', 'singleLine', {
-    helpText:
-      'Photographer’s name, e.g. for Unsplash photos. Leave empty for studio photos that need no credit.',
+    helpText: 'Photographer’s name, e.g. for Unsplash photos. Leave empty for studio photos that need no credit.',
   })
 
   photo.changeFieldControl('creditLink', 'builtin', 'urlEditor', {
-    helpText:
-      'Link to the photographer or the photo, e.g. their Unsplash profile. Optional.',
+    helpText: 'Link to the photographer or the photo, e.g. their Unsplash profile. Optional.',
   })
 
   const pillar = migration.editContentType('process')
@@ -77,7 +75,6 @@ module.exports = function createPhoto(migration) {
     .validations([{ linkContentType: ['photo'] }])
 
   pillar.changeFieldControl('headerPhoto', 'builtin', 'entryLinkEditor', {
-    helpText:
-      'Optional Photo shown above this Pillar on the Approach page, cropped to 3:2.',
+    helpText: 'Optional Photo shown above this Pillar on the Approach page, cropped to 3:2.',
   })
 }

@@ -8,11 +8,7 @@ const root = fileURLToPath(new URL('../..', import.meta.url))
  * Contentful credentials are stripped so the build proves it needs none.
  */
 export default function buildSiteWithFixtures() {
-  const {
-    CONTENTFUL_SPACE_ID: _space,
-    CONTENTFUL_ACCESS_TOKEN: _token,
-    ...env
-  } = process.env
+  const { CONTENTFUL_SPACE_ID: _space, CONTENTFUL_ACCESS_TOKEN: _token, ...env } = process.env
   execFileSync('npx', ['astro', 'build'], {
     cwd: root,
     env: { ...env, CONTENT_SOURCE: 'fixtures' },

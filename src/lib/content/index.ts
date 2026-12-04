@@ -5,13 +5,7 @@
  *   - "fixtures": local fixture content (tests, builds without credentials)
  *   - unset:      Contentful, using CONTENTFUL_SPACE_ID and CONTENTFUL_ACCESS_TOKEN
  */
-import type {
-  Agent,
-  CaseStudy,
-  CaseStudyWithNext,
-  ContentSource,
-  Pillar,
-} from './types'
+import type { Agent, CaseStudy, CaseStudyWithNext, ContentSource, Pillar } from './types'
 
 export type {
   Agent,
@@ -68,12 +62,8 @@ export async function getCaseStudies(): Promise<CaseStudy[]> {
  * One Case Study by slug, plus the next one in sort order (the last wraps to
  * the first). Undefined when no Case Study has that slug.
  */
-export async function getCaseStudy(
-  slug: string
-): Promise<CaseStudyWithNext | undefined> {
-  return withNext(await getCaseStudies()).find(
-    ({ caseStudy }) => caseStudy.slug === slug
-  )
+export async function getCaseStudy(slug: string): Promise<CaseStudyWithNext | undefined> {
+  return withNext(await getCaseStudies()).find(({ caseStudy }) => caseStudy.slug === slug)
 }
 
 function withNext(caseStudies: CaseStudy[]): CaseStudyWithNext[] {

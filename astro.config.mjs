@@ -1,16 +1,16 @@
 // @ts-check
-import { defineConfig } from 'astro/config'
 import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
-import { SITE_URL } from './src/site.ts'
+import { defineConfig } from 'astro/config'
+
+import { SITE_URL } from './src/site'
 
 export default defineConfig({
   site: SITE_URL,
   output: 'static',
   integrations: [
     sitemap({
-      filter: (page) =>
-        !page.includes('/404') && !page.includes('/contact/thanks'),
+      filter: (page) => !page.includes('/404') && !page.includes('/contact/thanks'),
     }),
   ],
   vite: {

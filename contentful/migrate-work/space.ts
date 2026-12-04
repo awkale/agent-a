@@ -44,8 +44,7 @@ export function snapshotFromExport(file: ExportFile): SpaceSnapshot {
 interface Link {
   sys: { id: string }
 }
-const isLink = (value: unknown): value is Link =>
-  typeof value === 'object' && value !== null && 'sys' in value
+const isLink = (value: unknown): value is Link => typeof value === 'object' && value !== null && 'sys' in value
 
 /**
  * Builds the transform input from a snapshot. Only published, non-archived Work
@@ -84,22 +83,20 @@ export function migrationInputFrom(snapshot: SpaceSnapshot): {
     const label = `${entry.sys.id} (${clientName ?? 'no client name'})`
     if (!entry.sys.publishedVersion || entry.sys.archivedVersion) {
       skipped.push(`${label}: not published`)
-      continue
-    }
-    if (!clientName) {
+    } else if (!clientName) {
       skipped.push(`${label}: no client name`)
-      continue
+    } else {
+      const examples = field(entry, 'examples')
+      const order = field(entry, 'order')
+      works.push({
+        id: entry.sys.id,
+        clientName,
+        description: text(entry, 'description'),
+        category: category(entry),
+        exampleAssetIds: Array.isArray(examples) ? examples.filter(isLink).map((l) => l.sys.id) : [],
+        order: typeof order === 'number' ? order : undefined,
+      })
     }
-    const examples = field(entry, 'examples')
-    const order = field(entry, 'order')
-    works.push({
-      id: entry.sys.id,
-      clientName,
-      description: text(entry, 'description'),
-      category: category(entry),
-      exampleAssetIds: Array.isArray(examples) ? examples.filter(isLink).map((l) => l.sys.id) : [],
-      order: typeof order === 'number' ? order : undefined,
-    })
   }
 
   return {

@@ -71,7 +71,10 @@ export interface MigrationPlan {
 const stripAccents = (text: string) => text.normalize('NFKD').replace(/[̀-ͯ]/g, '')
 
 /** Compares Client names ignoring case, accents, spacing and punctuation. */
-const nameKey = (name: string) => stripAccents(name).toLowerCase().replace(/[^a-z0-9]/g, '')
+const nameKey = (name: string) =>
+  stripAccents(name)
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '')
 
 export const slugify = (text: string) =>
   stripAccents(text)
@@ -96,7 +99,7 @@ export function planMigration(input: MigrationInput): MigrationPlan {
   const { existing } = input
   const warnings: string[] = []
   const works = [...input.works].sort(
-    (a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.id.localeCompare(b.id),
+    (a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.id.localeCompare(b.id)
   )
 
   // Clients: existing ones first, so new Case Studies link to them instead of duplicating.
@@ -127,9 +130,7 @@ export function planMigration(input: MigrationInput): MigrationPlan {
     }
     logoAssets.push(asset)
     const keys = [logo.clientName, ...(logo.aliases ?? [])].map(nameKey)
-    const matched = [...clientsByKey.entries()]
-      .filter(([key]) => keys.includes(key))
-      .map(([, client]) => client)
+    const matched = [...clientsByKey.entries()].filter(([key]) => keys.includes(key)).map(([, client]) => client)
     if (matched.length === 0) {
       clientsByKey.set(keys[0], {
         id: derivedId('client', logo.clientName),
@@ -144,7 +145,7 @@ export function planMigration(input: MigrationInput): MigrationPlan {
       client.showOnLogoWall = true
       if (client.alreadyExists && client.id !== derivedId('client', client.name)) {
         warnings.push(
-          `Client "${client.name}" (${client.id}) was not created by this migration; check it has the logo asset ${asset.id}.`,
+          `Client "${client.name}" (${client.id}) was not created by this migration; check it has the logo asset ${asset.id}.`
         )
       }
     }
@@ -161,20 +162,19 @@ export function planMigration(input: MigrationInput): MigrationPlan {
   const existingCaseStudyIds = new Set(existing.caseStudies.map((cs) => cs.id))
 
   const caseStudies: PlannedCaseStudy[] = []
-  for (const w of works) {
+  const worksToMigrate = works.filter((w) => !existingCaseStudyIds.has(`caseStudy-${w.id}`))
+  for (const w of worksToMigrate) {
     const id = `caseStudy-${w.id}`
-    if (existingCaseStudyIds.has(id)) continue
 
     const client = clientsByKey.get(nameKey(w.clientName))!
     const category = w.category?.trim() || undefined
     const title = category ?? client.name
-    const baseSlug =
-      title === client.name ? slugify(client.name) : slugify(`${client.name} ${title}`)
+    const baseSlug = title === client.name ? slugify(client.name) : slugify(`${client.name} ${title}`)
     let summary = w.description?.trim() ?? ''
     if (!summary) {
       summary = title
       warnings.push(
-        `Work ${w.id} (${client.name}) has no description; summary set to "${title}". Edit it in Contentful.`,
+        `Work ${w.id} (${client.name}) has no description; summary set to "${title}". Edit it in Contentful.`
       )
     }
     caseStudies.push({

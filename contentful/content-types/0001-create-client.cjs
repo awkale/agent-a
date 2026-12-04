@@ -7,7 +7,12 @@ module.exports = function createClient(migration) {
     .description('A brand or company Agent A has worked for. Can have many Case Studies; appears on the logo wall.')
     .displayField('name')
 
-  client.createField('name').name('Name').type('Symbol').required(true).validations([{ unique: true }])
+  client
+    .createField('name')
+    .name('Name')
+    .type('Symbol')
+    .required(true)
+    .validations([{ unique: true }])
 
   client
     .createField('logo')

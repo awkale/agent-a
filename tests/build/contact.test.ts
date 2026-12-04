@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { loadPage, readDistFile } from './dist'
 
 // Netlify Forms detects forms by parsing the deployed HTML, so these attributes
@@ -11,9 +12,7 @@ describe('/contact', () => {
     expect(form).toHaveLength(1)
     expect(form.attr('method')?.toUpperCase()).toBe('POST')
     expect(form.is('[data-netlify="true"]')).toBe(true)
-    expect(form.find('input[type="hidden"][name="form-name"]').val()).toBe(
-      'contact'
-    )
+    expect(form.find('input[type="hidden"][name="form-name"]').val()).toBe('contact')
   })
 
   it('has a hidden honeypot field wired to Netlify', () => {

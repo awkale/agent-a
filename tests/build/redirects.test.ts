@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { readDistFile } from './dist'
 
 /** Parses Netlify's _redirects format into [from, to, status] rules. */

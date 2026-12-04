@@ -2,12 +2,8 @@
  * Contentful content source. The ONLY file allowed to import the Contentful SDK.
  * Maps Contentful entries to domain types; nothing Contentful-shaped leaves this file.
  */
-import {
-  createClient,
-  type Asset,
-  type Entry,
-  type EntryFieldTypes,
-} from 'contentful'
+import { createClient, type Asset, type Entry, type EntryFieldTypes } from 'contentful'
+
 import type {
   Agent,
   CaseStudy,
@@ -93,14 +89,8 @@ const MEDIA_WIDTH = 1600
 const MEDIA_WIDTHS = [640, 1024, 1600, 2400]
 
 /** Editor-defined `order` ascending; entries without one go last. */
-function byOrder(
-  a: { fields: { order?: number } },
-  b: { fields: { order?: number } }
-): number {
-  return (
-    (a.fields.order ?? Number.MAX_SAFE_INTEGER) -
-    (b.fields.order ?? Number.MAX_SAFE_INTEGER)
-  )
+function byOrder(a: { fields: { order?: number } }, b: { fields: { order?: number } }): number {
+  return (a.fields.order ?? Number.MAX_SAFE_INTEGER) - (b.fields.order ?? Number.MAX_SAFE_INTEGER)
 }
 
 export function createContentfulSource(env: {
@@ -130,8 +120,7 @@ export function createContentfulSource(env: {
         .flatMap((entry): Agent[] => {
           const { firstName, lastName, title, bio, headshot } = entry.fields
           const name = [firstName, lastName].filter(Boolean).join(' ')
-          const image =
-            headshot && toImage(headshot, `${name}, headshot`, HEADSHOT_WIDTH)
+          const image = headshot && toImage(headshot, `${name}, headshot`, HEADSHOT_WIDTH)
           if (!image) return [] // An Agent without a headshot is not ready to show.
           return [
             {
@@ -180,9 +169,7 @@ export function createContentfulSource(env: {
       return items
         .slice()
         .sort(
-          (a, b) =>
-            (a.fields.sortOrder ?? Number.MAX_SAFE_INTEGER) -
-            (b.fields.sortOrder ?? Number.MAX_SAFE_INTEGER)
+          (a, b) => (a.fields.sortOrder ?? Number.MAX_SAFE_INTEGER) - (b.fields.sortOrder ?? Number.MAX_SAFE_INTEGER)
         )
         .flatMap((entry): CaseStudy[] => {
           const f = entry.fields
@@ -196,9 +183,7 @@ export function createContentfulSource(env: {
               title: f.title,
               client: { id: f.client.sys.id, name: f.client.fields.name },
               summary: f.summary ?? '',
-              body: f.body
-                ? toBlocks(f.body.content as RichTextNode[], fallbackAlt)
-                : [],
+              body: f.body ? toBlocks(f.body.content as RichTextNode[], fallbackAlt) : [],
               heroMedia: f.heroMedia && toMedia(f.heroMedia, fallbackAlt),
               gallery: (f.gallery ?? []).flatMap((asset) => {
                 const media = asset && toMedia(asset, fallbackAlt)
@@ -220,11 +205,8 @@ function isUnknownContentType(error: unknown): boolean {
 }
 
 /** A Case Study image (responsive WebP) or video. Undefined if the asset has no usable file. */
-function toMedia(
-  asset: DeliveredAsset,
-  fallbackAlt: string
-): Media | undefined {
-  const file = asset.fields.file
+function toMedia(asset: DeliveredAsset, fallbackAlt: string): Media | undefined {
+  const { file } = asset.fields
   if (!file?.url) return undefined
   const title = asset.fields.title?.trim()
   if (file.contentType?.startsWith('video/')) {
@@ -285,9 +267,7 @@ function toBlocks(nodes: RichTextNode[], fallbackAlt: string): RichTextBlock[] {
           {
             kind: 'list',
             ordered: node.nodeType === 'ordered-list',
-            items: children.map((item) =>
-              toBlocks(item.content ?? [], fallbackAlt)
-            ),
+            items: children.map((item) => toBlocks(item.content ?? [], fallbackAlt)),
           },
         ]
       case 'blockquote':
@@ -370,12 +350,8 @@ function toPhoto(entry: PhotoEntry): Photo | undefined {
 }
 
 /** Builds a resized WebP via the Contentful Images API. */
-function toImage(
-  asset: Asset<'WITHOUT_UNRESOLVABLE_LINKS'>,
-  fallbackAlt: string,
-  maxWidth: number
-): Image | undefined {
-  const file = asset.fields.file
+function toImage(asset: Asset<'WITHOUT_UNRESOLVABLE_LINKS'>, fallbackAlt: string, maxWidth: number): Image | undefined {
+  const { file } = asset.fields
   const size = file?.details.image
   if (!file?.url || !size) return undefined
   const width = Math.min(maxWidth, size.width)

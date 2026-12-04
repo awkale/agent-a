@@ -13,7 +13,7 @@ export function formatPlan(plan: MigrationPlan, skipped: string[]): string {
     lines.push(
       `Planned: ${count(plan.logoAssets.length, 'logo asset', 'logo assets')}, ` +
         `${count(plan.clients.length, 'Client', 'Clients')}, ` +
-        `${count(plan.caseStudies.length, 'Case Study', 'Case Studies')}.`,
+        `${count(plan.caseStudies.length, 'Case Study', 'Case Studies')}.`
     )
   }
 
@@ -32,7 +32,7 @@ export function formatPlan(plan: MigrationPlan, skipped: string[]): string {
     if (plan.clients.some((c) => !c.logoAssetId)) {
       lines.push(
         '  Clients with no logo: if one should match a logo file, add its Work spelling to that',
-        '  logo\'s "aliases" in logos/logos.json and dry-run again.',
+        '  logo\'s "aliases" in logos/logos.json and dry-run again.'
       )
     }
   }
@@ -43,7 +43,7 @@ export function formatPlan(plan: MigrationPlan, skipped: string[]): string {
       lines.push(
         `  + ${cs.id}  /work/${cs.slug}  "${cs.title}"  client ${cs.clientId}`,
         `      from Work ${cs.sourceWorkId}; sortOrder ${cs.sortOrder}; ` +
-          `capabilities [${cs.capabilities.join(', ')}]; ${count(cs.galleryAssetIds.length, 'gallery item', 'gallery items')}`,
+          `capabilities [${cs.capabilities.join(', ')}]; ${count(cs.galleryAssetIds.length, 'gallery item', 'gallery items')}`
       )
     }
   }

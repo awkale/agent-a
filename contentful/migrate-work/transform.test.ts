@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { planMigration, type MigrationInput, type WorkEntry } from './transform'
 
 const work = (overrides: Partial<WorkEntry> & Pick<WorkEntry, 'id' | 'clientName'>): WorkEntry => ({
@@ -24,7 +25,7 @@ describe('planMigration', () => {
           work({ id: 'w1', clientName: 'Captain Morgan', category: 'Innovation', order: 1 }),
           work({ id: 'w2', clientName: ' captain  morgan ', category: 'Packaging', order: 2 }),
         ],
-      }),
+      })
     )
 
     expect(plan.clients.map((c) => c.name)).toEqual(['Captain Morgan'])
@@ -48,7 +49,7 @@ describe('planMigration', () => {
             aliases: ['Diageo / Johnnie Walker'],
           },
         ],
-      }),
+      })
     )
 
     expect(plan.clients).toEqual([
@@ -79,7 +80,7 @@ describe('planMigration', () => {
           { fileName: 'AgentA-etsy.png', clientName: 'Etsy' },
           { fileName: 'AgentA-xerox.png', clientName: 'Xerox' },
         ],
-      }),
+      })
     )
 
     const xerox = plan.clients.find((c) => c.name === 'Xerox')
@@ -106,7 +107,7 @@ describe('planMigration', () => {
             order: 4,
           }),
         ],
-      }),
+      })
     )
 
     expect(plan.caseStudies).toEqual([
@@ -127,7 +128,7 @@ describe('planMigration', () => {
 
   it('titles a Case Study with no category after its Client, with no capabilities', () => {
     const plan = planMigration(
-      input({ works: [work({ id: 'w1', clientName: 'Rémy Cointreau', category: undefined })] }),
+      input({ works: [work({ id: 'w1', clientName: 'Rémy Cointreau', category: undefined })] })
     )
 
     expect(plan.caseStudies[0]).toMatchObject({
@@ -139,7 +140,7 @@ describe('planMigration', () => {
 
   it('falls back to the title as summary when the description is empty, and warns', () => {
     const plan = planMigration(
-      input({ works: [work({ id: 'w1', clientName: 'Coty', category: 'Innovation', description: '  ' })] }),
+      input({ works: [work({ id: 'w1', clientName: 'Coty', category: 'Innovation', description: '  ' })] })
     )
 
     expect(plan.caseStudies[0].summary).toBe('Innovation')
@@ -156,7 +157,7 @@ describe('planMigration', () => {
           work({ id: 'a', clientName: 'Avon', category: 'Innovation', order: 1 }),
           work({ id: 'c', clientName: 'Avon', category: 'Innovation', order: 3 }),
         ],
-      }),
+      })
     )
 
     const slugById = Object.fromEntries(plan.caseStudies.map((cs) => [cs.sourceWorkId, cs.slug]))
@@ -212,7 +213,7 @@ describe('planMigration', () => {
           caseStudies: [{ id: 'editorMadeCaseStudy', slug: 'avon-innovation' }],
           assetIds: [],
         },
-      }),
+      })
     )
 
     expect(plan.clients).toEqual([])
@@ -222,8 +223,6 @@ describe('planMigration', () => {
   it('keeps a Client without a logo off the logo wall', () => {
     const plan = planMigration(input({ works: [work({ id: 'w1', clientName: 'Nobody Inc' })] }))
 
-    expect(plan.clients).toEqual([
-      { id: 'client-nobody-inc', name: 'Nobody Inc', showOnLogoWall: false },
-    ])
+    expect(plan.clients).toEqual([{ id: 'client-nobody-inc', name: 'Nobody Inc', showOnLogoWall: false }])
   })
 })

@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module'
+
 import { describe, expect, it } from 'vitest'
 
 const require = createRequire(import.meta.url)
@@ -22,16 +23,14 @@ interface RecordedType {
  * A chainable stand-in: `special` methods run as given; any other setter call,
  * e.g. `.name('Photo')`, is recorded into `props`.
  */
-function recorder(
-  props: Calls,
-  special: Record<string, Function> = {}
-): unknown {
+function recorder(props: Calls, special: Record<string, (...args: never[]) => unknown> = {}): unknown {
   const self: unknown = new Proxy(
     {},
     {
       get: (_, key) =>
         special[key as string] ??
         ((value: unknown) => {
+          // oxlint-disable-next-line no-param-reassign -- recording calls into props is this stand-in's job
           props[key as string] = value
           return self
         }),
@@ -53,14 +52,12 @@ function recordMigration() {
     }
     types[id] = type
     return recorder(type.props, {
-      createField: (fieldId: string) =>
-        recorder((type.fields[fieldId] = { id: fieldId })),
-      changeFieldControl: (
-        fieldId: string,
-        _ns: string,
-        widgetId: string,
-        settings?: Calls
-      ) => {
+      createField: (fieldId: string) => {
+        const field = { id: fieldId }
+        type.fields[fieldId] = field
+        return recorder(field)
+      },
+      changeFieldControl: (fieldId: string, _ns: string, widgetId: string, settings?: Calls) => {
         type.controls[fieldId] = { widgetId, settings }
       },
     })
@@ -76,8 +73,7 @@ describe('0003-create-photo migration', () => {
   const { migration, types } = recordMigration()
   createPhoto(migration)
   const photo = types.photo!
-  const help = (fieldId: string, type = photo) =>
-    String(type.controls[fieldId]?.settings?.helpText ?? '')
+  const help = (fieldId: string, type = photo) => String(type.controls[fieldId]?.settings?.helpText ?? '')
 
   it('creates the photo content type', () => {
     expect(photo.created).toBe(true)
@@ -102,9 +98,7 @@ describe('0003-create-photo migration', () => {
   })
 
   it('documents the usage rules for editors in help text', () => {
-    expect(help('kind')).toMatch(
-      /atmosphere.*never.*Agents.*Clients.*Agent A at work/i
-    )
+    expect(help('kind')).toMatch(/atmosphere.*never.*Agents.*Clients.*Agent A at work/i)
     expect(help('kind')).toMatch(/studio.*consent/i)
     expect(help('kind')).toMatch(/no stock.*Case Stud/i)
     expect(help('alt')).not.toBe('')

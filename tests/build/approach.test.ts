@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { fixturePillars } from '../../src/lib/content/fixtures/pillars'
 import { loadPage } from './dist'
 
@@ -16,9 +17,7 @@ describe('/approach', () => {
   })
 
   it('numbers the Pillars 01, 02, 03…', () => {
-    const numbers = pillars
-      .map((_, el) => page(el).find('[data-pillar-number]').text().trim())
-      .get()
+    const numbers = pillars.map((_, el) => page(el).find('[data-pillar-number]').text().trim()).get()
     expect(numbers).toEqual(['01', '02', '03', '04'])
   })
 
@@ -64,9 +63,7 @@ describe('/approach', () => {
       const el = page(img)
       expect(el.attr('loading')).toBe('lazy')
       // Candidates are "<url> <width>w"; URLs (e.g. data: URIs) may contain commas.
-      const widths = [
-        ...(el.attr('srcset') ?? '').matchAll(/(\S+)\s+(\d+)w(?:,|$)/g),
-      ].map((m) => Number(m[2]))
+      const widths = [...(el.attr('srcset') ?? '').matchAll(/(\S+)\s+(\d+)w(?:,|$)/g)].map((m) => Number(m[2]))
       expect(new Set(widths).size).toBeGreaterThan(1)
       expect(el.attr('sizes')).toBeTruthy()
     })

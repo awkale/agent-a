@@ -12,7 +12,9 @@
 import { createReadStream, readFileSync } from 'node:fs'
 import { extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
 import { createClient, fetchAll, type PlainClientAPI } from 'contentful-management'
+
 import { formatPlan } from './format'
 import {
   CASE_STUDY_TYPE,
@@ -35,14 +37,10 @@ const MIME_TYPES: Record<string, string> = {
 
 async function snapshotFromSpace(client: PlainClientAPI): Promise<SpaceSnapshot> {
   const locales = await client.locale.getMany({ query: { limit: 100 } })
-  const entries = await fetchAll(
-    ({ query }) => client.entry.getMany({ query }),
-    { query: { limit: 200 } },
-  )
-  const assets = await fetchAll(
-    ({ query }) => client.asset.getMany({ query }),
-    { query: { limit: 500, select: 'sys.id' } },
-  )
+  const entries = await fetchAll(({ query }) => client.entry.getMany({ query }), { query: { limit: 200 } })
+  const assets = await fetchAll(({ query }) => client.asset.getMany({ query }), {
+    query: { limit: 500, select: 'sys.id' },
+  })
   return {
     locale: locales.items.find((l) => l.default)?.code ?? 'en-US',
     entries: entries as unknown as RawEntry[],
@@ -70,7 +68,7 @@ async function applyPlan(client: PlainClientAPI, plan: MigrationPlan, locale: st
             uploadFrom: { sys: { type: 'Link', linkType: 'Upload', id: upload.sys.id } },
           }),
         },
-      },
+      }
     )
     const processed = await client.asset.processForAllLocales({}, draft)
     await client.asset.publish({ assetId: asset.id }, processed)
@@ -83,10 +81,7 @@ async function applyPlan(client: PlainClientAPI, plan: MigrationPlan, locale: st
       showOnLogoWall: l(c.showOnLogoWall),
     }
     if (c.logoAssetId) fields.logo = l(link('Asset', c.logoAssetId))
-    const entry = await client.entry.createWithId(
-      { entryId: c.id, contentTypeId: CLIENT_TYPE },
-      { fields },
-    )
+    const entry = await client.entry.createWithId({ entryId: c.id, contentTypeId: CLIENT_TYPE }, { fields })
     await client.entry.publish({ entryId: c.id }, entry)
     console.log(`  published client ${c.id}`)
   }
@@ -102,10 +97,7 @@ async function applyPlan(client: PlainClientAPI, plan: MigrationPlan, locale: st
       featured: l(cs.featured),
       sortOrder: l(cs.sortOrder),
     }
-    const entry = await client.entry.createWithId(
-      { entryId: cs.id, contentTypeId: CASE_STUDY_TYPE },
-      { fields },
-    )
+    const entry = await client.entry.createWithId({ entryId: cs.id, contentTypeId: CASE_STUDY_TYPE }, { fields })
     await client.entry.publish({ entryId: cs.id }, entry)
     console.log(`  published case study ${cs.id}`)
   }
@@ -143,13 +135,13 @@ async function main() {
     const environmentId = process.env.CONTENTFUL_ENVIRONMENT ?? 'master'
     if (!spaceId || !accessToken) {
       throw new Error(
-        'Set CONTENTFUL_SPACE_ID and CONTENTFUL_MANAGEMENT_TOKEN in your shell (never commit them), or pass --export <file>.',
+        'Set CONTENTFUL_SPACE_ID and CONTENTFUL_MANAGEMENT_TOKEN in your shell (never commit them), or pass --export <file>.'
       )
     }
     client = createClient({ accessToken }, { type: 'plain', defaults: { spaceId, environmentId } })
     snapshot = await snapshotFromSpace(client)
     console.log(
-      `${values.apply ? 'REAL RUN' : 'Dry run (read only)'} against space ${spaceId}, environment ${environmentId}.\n`,
+      `${values.apply ? 'REAL RUN' : 'Dry run (read only)'} against space ${spaceId}, environment ${environmentId}.\n`
     )
   }
 

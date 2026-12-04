@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { formatPlan } from './format'
 import type { MigrationPlan } from './transform'
 
@@ -29,7 +30,7 @@ describe('formatPlan (dry run output)', () => {
         ],
         warnings: ['Check this.'],
       },
-      ['w9 (Draft Co): not published'],
+      ['w9 (Draft Co): not published']
     )
 
     expect(output).toContain('1 logo asset, 2 Clients, 1 Case Study')

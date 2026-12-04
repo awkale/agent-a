@@ -9,8 +9,7 @@ vi.mock('contentful', () => ({
   createClient: () => ({ withoutUnresolvableLinks: { getEntries } }),
 }))
 
-const { createContentfulSource } =
-  await import('../../src/lib/content/contentful')
+const { createContentfulSource } = await import('../../src/lib/content/contentful')
 const source = createContentfulSource({
   spaceId: 'space',
   accessToken: 'token',
@@ -33,12 +32,7 @@ function unknownContentTypeError(): Error {
   return error
 }
 
-function imageAsset(
-  id: string,
-  description: string,
-  width = 2400,
-  height = 1600
-) {
+function imageAsset(id: string, description: string, width = 2400, height = 1600) {
   return {
     sys: { id },
     fields: {
@@ -278,9 +272,7 @@ describe('Contentful Case Studies', () => {
       {
         kind: 'list',
         ordered: false,
-        items: [
-          [{ kind: 'paragraph', content: [{ kind: 'text', text: 'One' }] }],
-        ],
+        items: [[{ kind: 'paragraph', content: [{ kind: 'text', text: 'One' }] }]],
       },
       { kind: 'rule' },
       {

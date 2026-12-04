@@ -165,7 +165,7 @@ const errorClass = 'text-red mt-2 text-base empty:hidden'
       const slot = form.querySelector<HTMLElement>(
         `[data-error-for="${field.name}"]`
       )
-      const valid = field.validity.valid
+      const {valid} = field.validity
       field.setAttribute('aria-invalid', String(!valid))
       if (slot) slot.textContent = valid ? '' : messageFor(field)
       return valid

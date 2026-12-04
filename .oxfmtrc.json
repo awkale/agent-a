@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "trailingComma": "es5",
+  "tabWidth": 2,
+  "semi": false,
+  "singleQuote": true,
+  "printWidth": 120,
+  "sortImports": {},
+  "sortTailwindcss": {
+    "stylesheet": "./src/styles/global.css"
+  },
+  "experimentalSortPackageJson": false,
+  "ignorePatterns": ["node_modules", "dist", ".astro", "coverage", "package-lock.json", "**/*.md", "**/*.astro"]
+}

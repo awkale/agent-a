@@ -27,8 +27,7 @@ export const fixtureCaseStudies: CaseStudy[] = [
     slug: 'northwind-reserve',
     title: 'Launching Northwind Reserve',
     client: fixtureClients.northwind,
-    summary:
-      'A new premium rum, from consumer insight to shelf in nine months.',
+    summary: 'A new premium rum, from consumer insight to shelf in nine months.',
     body: [
       {
         kind: 'heading',
@@ -56,17 +55,13 @@ export const fixtureCaseStudies: CaseStudy[] = [
           [
             {
               kind: 'paragraph',
-              content: [
-                { kind: 'text', text: 'Global research in four markets' },
-              ],
+              content: [{ kind: 'text', text: 'Global research in four markets' }],
             },
           ],
           [
             {
               kind: 'paragraph',
-              content: [
-                { kind: 'text', text: 'A brand story built on the distillery' },
-              ],
+              content: [{ kind: 'text', text: 'A brand story built on the distillery' }],
             },
           ],
         ],
@@ -109,10 +104,7 @@ export const fixtureCaseStudies: CaseStudy[] = [
     summary: 'A skincare line for people who hate skincare routines.',
     body: [],
     heroMedia: imageMedia('Acme Glow product family', 1600, 900),
-    gallery: [
-      imageMedia('Acme Glow packaging sketches', 1200, 900),
-      imageMedia('Acme Glow shelf in store', 1200, 900),
-    ],
+    gallery: [imageMedia('Acme Glow packaging sketches', 1200, 900), imageMedia('Acme Glow shelf in store', 1200, 900)],
     capabilities: ['Innovation', 'Design'],
     featured: false,
   },

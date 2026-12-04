@@ -1,5 +1,7 @@
 import { readdirSync } from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
+
 import exportFile from './fixtures/work-export.json'
 import logos from './logos/logos.json'
 import { migrationInputFrom, snapshotFromExport, type SpaceSnapshot } from './space'
