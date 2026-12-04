@@ -5,9 +5,9 @@
  *   - "fixtures": local fixture content (tests, builds without credentials)
  *   - unset:      Contentful, using CONTENTFUL_SPACE_ID and CONTENTFUL_ACCESS_TOKEN
  */
-import type { Agent, ContentSource } from './types'
+import type { Agent, ContentSource, Pillar } from './types'
 
-export type { Agent, Image } from './types'
+export type { Agent, Image, Pillar } from './types'
 
 let source: Promise<ContentSource> | undefined
 
@@ -32,4 +32,9 @@ function contentSource(): Promise<ContentSource> {
 /** All Agents, in the editor-defined order. */
 export async function getAgents(): Promise<Agent[]> {
   return (await contentSource()).getAgents()
+}
+
+/** All Pillars of the approach, in the editor-defined order, numbered from 1. */
+export async function getPillars(): Promise<Pillar[]> {
+  return (await contentSource()).getPillars()
 }

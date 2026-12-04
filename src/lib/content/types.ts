@@ -21,8 +21,20 @@ export interface Agent {
   headshot: Image
 }
 
+/** One numbered part of Agent A's approach. */
+export interface Pillar {
+  id: string
+  /** 1-based position in the approach; shown as 01, 02, 03… */
+  number: number
+  name: string
+  /** Plain text. */
+  description: string
+}
+
 /** Everything a content source must provide. Add a read here, then to each source. */
 export interface ContentSource {
   /** All Agents, in the editor-defined order. */
   getAgents(): Promise<Agent[]>
+  /** All Pillars, in the editor-defined order, numbered from 1. */
+  getPillars(): Promise<Pillar[]>
 }
