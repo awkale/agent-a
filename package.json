@@ -18,7 +18,9 @@
     "check": "astro check",
     "test": "vitest run",
     "test:watch": "vitest",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "contentful:types": "for f in contentful/content-types/*.cjs; do contentful-migration --space-id \"$CONTENTFUL_SPACE_ID\" --environment-id \"${CONTENTFUL_ENVIRONMENT:-master}\" --access-token \"$CONTENTFUL_MANAGEMENT_TOKEN\" \"$f\" || exit 1; done",
+    "contentful:migrate-work": "tsx contentful/migrate-work/migrate.ts"
   },
   "repository": {
     "type": "git",
@@ -34,8 +36,11 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "cheerio": "^1.2.0",
+    "contentful-management": "^12.21.1",
+    "contentful-migration": "^4.32.0",
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }
