@@ -1,28 +1,44 @@
-@import "./fonts.css";
-@import "tailwindcss/base";
-@import "tailwindcss/components";
-@import "tailwindcss/utilities";
+@import 'tailwindcss';
 
-html, body {
-  height: 100vh;
-  color: #f8f9fa;
+/* Self-hosted brand fonts (files in public/fonts, preloaded in BaseLayout). */
+@font-face {
+  font-family: 'N27';
+  src: url('/fonts/n27-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
-body {
-  background-color: #212529;
+@font-face {
+  font-family: 'Univers';
+  src: url('/fonts/univers-55-roman.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
+@theme {
+  --color-red: #d22630;
+  --color-ink: #212529;
+  --color-paper: #f8f9fa;
+  --color-cool-gray-1: #d9d9d6;
+  --color-cool-gray-6: #a7a8aa;
+  --color-cool-gray-11: #53565a;
 
-p::selection {
-  background: theme('colors.red');
+  --font-sans: 'Univers', ui-sans-serif, system-ui, sans-serif;
+  --font-brand: 'N27', 'Univers', ui-sans-serif, sans-serif;
 }
 
-header,
-main,
-footer {
-  position: relative;
-}
+@layer base {
+  html {
+    @apply bg-ink text-paper font-sans antialiased;
+  }
 
-main {
-  min-height: 600px;
+  ::selection {
+    @apply bg-red text-paper;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-red;
+  }
 }

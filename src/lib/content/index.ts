@@ -1,0 +1,35 @@
+/**
+ * The content module: the single entry point pages use to read site content.
+ *
+ * The source is chosen at build time by CONTENT_SOURCE:
+ *   - "fixtures": local fixture content (tests, builds without credentials)
+ *   - unset:      Contentful, using CONTENTFUL_SPACE_ID and CONTENTFUL_ACCESS_TOKEN
+ */
+import type { Agent, ContentSource } from './types'
+
+export type { Agent, Image } from './types'
+
+let source: Promise<ContentSource> | undefined
+
+/** Shell env wins; import.meta.env covers values Astro loads from a local .env file. */
+function env(name: string): string | undefined {
+  return process.env[name] ?? import.meta.env[name]
+}
+
+function contentSource(): Promise<ContentSource> {
+  source ??=
+    env('CONTENT_SOURCE') === 'fixtures'
+      ? import('./fixtures').then((m) => m.fixtureSource)
+      : import('./contentful').then((m) =>
+          m.createContentfulSource({
+            spaceId: env('CONTENTFUL_SPACE_ID'),
+            accessToken: env('CONTENTFUL_ACCESS_TOKEN'),
+          })
+        )
+  return source
+}
+
+/** All Agents, in the editor-defined order. */
+export async function getAgents(): Promise<Agent[]> {
+  return (await contentSource()).getAgents()
+}
