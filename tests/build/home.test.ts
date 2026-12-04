@@ -4,17 +4,26 @@ import { fixtureAgents } from '../../src/lib/content/fixtures/agents'
 import { fixtureCaseStudies } from '../../src/lib/content/fixtures/case-studies'
 import { fixtureClients } from '../../src/lib/content/fixtures/clients'
 import { fixturePillars } from '../../src/lib/content/fixtures/pillars'
+import { fixtureTestimonials } from '../../src/lib/content/fixtures/testimonials'
 import { loadPage } from './dist'
 
 describe('/', () => {
   const page = loadPage('/')
   const section = (name: string) => page(`main [data-section="${name}"]`)
 
-  it('renders the sections in order, leaving room for Testimonials after the logo wall', () => {
+  it('renders the sections in order, Testimonials between the logo wall and the Agents teaser', () => {
     const order = page('main [data-section]')
       .map((_, el) => page(el).attr('data-section'))
       .get()
-    expect(order).toEqual(['hero', 'pillars', 'featured-case-studies', 'logo-wall', 'agents', 'lets-talk'])
+    expect(order).toEqual([
+      'hero',
+      'pillars',
+      'featured-case-studies',
+      'logo-wall',
+      'testimonials',
+      'agents',
+      'lets-talk',
+    ])
   })
 
   describe('hero', () => {
@@ -98,6 +107,35 @@ describe('/', () => {
       expect(fixtureClients.acme.showOnLogoWall).toBe(false)
       expect(fixtureClients.initech.showOnLogoWall).toBe(true)
       expect(fixtureClients.initech.logo).toBeUndefined()
+    })
+  })
+
+  describe('Testimonials (three published, so the section shows)', () => {
+    const testimonials = section('testimonials')
+    const quotes = testimonials.find('figure')
+
+    it('has a heading and every published Testimonial', () => {
+      expect(fixtureTestimonials).toHaveLength(3)
+      expect(testimonials.find('h2').text().trim()).not.toBe('')
+      expect(quotes).toHaveLength(3)
+    })
+
+    it('shows each quote with the person, their role and the Client', () => {
+      quotes.each((i, el) => {
+        const t = fixtureTestimonials[i]!
+        expect(page(el).find('blockquote').text()).toContain(t.quote)
+        const caption = page(el).find('figcaption').text()
+        expect(caption).toContain(t.personName)
+        expect(caption).toContain(t.personRole)
+        expect(caption).toContain(t.client.name)
+      })
+    })
+
+    it('links a Testimonial with a Case Study to that Case Study’s page, and only that one', () => {
+      expect(fixtureTestimonials.map((t) => t.caseStudy?.slug)).toEqual(['northwind-reserve', undefined, undefined])
+      const linkCounts = quotes.map((_, el) => page(el).find('a').length).get()
+      expect(linkCounts).toEqual([1, 0, 0])
+      expect(quotes.first().find('a').attr('href')).toBe('/work/northwind-reserve/')
     })
   })
 

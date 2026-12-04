@@ -14,6 +14,7 @@ import type {
   LogoWallClient,
   Photo,
   Pillar,
+  Testimonial,
 } from './types'
 
 export type {
@@ -32,6 +33,7 @@ export type {
   ResponsiveImage,
   RichTextBlock,
   RichTextInline,
+  Testimonial,
 } from './types'
 
 let source: Promise<ContentSource> | undefined
@@ -99,6 +101,18 @@ export async function getHomepagePhotos(): Promise<HomepagePhotos> {
   const letsTalk: Photo | undefined = rest.find((photo) => photo.kind === 'studio') ?? rest[0]
   const breaks = rest.filter((photo) => photo !== letsTalk).slice(0, PHOTO_BREAKS)
   return { hero, breaks, ...(letsTalk && { letsTalk }) }
+}
+
+/** Fewer Testimonials than this and the homepage section would look thin. */
+const MIN_HOMEPAGE_TESTIMONIALS = 3
+
+/**
+ * The Testimonials for the homepage, oldest first: all published ones once
+ * there are at least three, otherwise none (the section is then left out).
+ */
+export async function getHomepageTestimonials(): Promise<Testimonial[]> {
+  const testimonials = await (await contentSource()).getTestimonials()
+  return testimonials.length >= MIN_HOMEPAGE_TESTIMONIALS ? testimonials : []
 }
 
 /**
