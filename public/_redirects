@@ -1,0 +1,6 @@
+# Netlify redirects. Copied as-is into dist/ by the build.
+# Legacy Gatsby URLs: keep old bookmarks and search results working.
+/what-we-do   /approach/   301
+/what-we-do/  /approach/   301
+/agents       /team/       301
+/agents/      /team/       301

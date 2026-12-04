@@ -3,7 +3,7 @@
  * Maps Contentful entries to domain types; nothing Contentful-shaped leaves this file.
  */
 import { createClient, type Asset, type EntryFieldTypes } from 'contentful'
-import type { Agent, ContentSource, Image } from './types'
+import type { Agent, ContentSource, Image, Pillar } from './types'
 
 /** Existing Contentful type `agents`, displayed as Agent. */
 interface AgentsSkeleton {
@@ -18,7 +18,28 @@ interface AgentsSkeleton {
   }
 }
 
+/** Existing Contentful type `process`, displayed as Pillar. */
+interface ProcessSkeleton {
+  contentTypeId: 'process'
+  fields: {
+    processType: EntryFieldTypes.Symbol
+    processDescription: EntryFieldTypes.Text
+    order: EntryFieldTypes.Integer
+  }
+}
+
 const HEADSHOT_WIDTH = 800
+
+/** Editor-defined `order` ascending; entries without one go last. */
+function byOrder(
+  a: { fields: { order?: number } },
+  b: { fields: { order?: number } }
+): number {
+  return (
+    (a.fields.order ?? Number.MAX_SAFE_INTEGER) -
+    (b.fields.order ?? Number.MAX_SAFE_INTEGER)
+  )
+}
 
 export function createContentfulSource(env: {
   spaceId: string | undefined
@@ -43,11 +64,7 @@ export function createContentfulSource(env: {
       })
       return items
         .slice()
-        .sort(
-          (a, b) =>
-            (a.fields.order ?? Number.MAX_SAFE_INTEGER) -
-            (b.fields.order ?? Number.MAX_SAFE_INTEGER)
-        )
+        .sort(byOrder)
         .flatMap((entry): Agent[] => {
           const { firstName, lastName, title, bio, headshot } = entry.fields
           const name = [firstName, lastName].filter(Boolean).join(' ')
@@ -64,6 +81,23 @@ export function createContentfulSource(env: {
             },
           ]
         })
+    },
+
+    async getPillars() {
+      const { items } = await client.getEntries<ProcessSkeleton>({
+        content_type: 'process',
+        limit: 1000,
+      })
+      return items
+        .slice()
+        .sort(byOrder)
+        .filter((entry) => entry.fields.processType?.trim()) // A Pillar needs a name.
+        .map((entry, index): Pillar => ({
+          id: entry.sys.id,
+          number: index + 1,
+          name: entry.fields.processType.trim(),
+          description: entry.fields.processDescription?.trim() ?? '',
+        }))
     },
   }
 }
