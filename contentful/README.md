@@ -3,7 +3,7 @@
 Adds the `client` and `caseStudy` content types next to the old ones, then copies the old Work entries and the 18 Client logos into them. The old `work` type and its entries are not changed. The old `agents` and `process` types only gain new optional or seeded fields (0003 and 0006, additive), so the Gatsby site keeps working.
 
 - `content-types/`: contentful-migration scripts that create the new content types and add fields to existing ones.
-- `migrate-work/`: the content migration. `transform.ts` is the pure planner (unit tested), `space.ts` reads a space export or the live space into its input, `migrate.ts` is the writer, `logos/` holds the 18 logo files plus `logos.json`, which names each logo's Client.
+- `migrate-work/`: the content migration. `transform.ts` is the pure planner (unit tested), `space.ts` reads a space export or the live space into its input, `migrate.ts` is the writer, `logos/` holds the 18 logo files plus `logos.json`, which names each logo's Client, and `client-names.json` renames or merges Work client spellings (e.g. `"Diageo Innovation": "Diageo"`). Two spellings mapped to the same name become one Client. Old Work text is HTML-entity decoded (`&amp;` → `&`), and Work entries with no order are sorted after the ordered ones.
 
 ## What you need
 
@@ -105,7 +105,7 @@ Run the dry run again (step 2). It should say "Nothing to create". Running `--ap
 ## Troubleshooting
 
 - **Publishing a Case Study fails on `gallery`**: one of its Work examples is not an image or video. Remove it from the Case Study draft in Contentful, publish, and re-run.
-- **A Client was created twice under two spellings**: add the alias to `logos/logos.json` before the real run. After it, merge them by hand in Contentful.
+- **A Client was created twice under two spellings**: map one spelling to the other in `migrate-work/client-names.json` (or add the alias to `logos/logos.json`) before the real run. After it, merge them by hand in Contentful.
 
 ## Tests
 

@@ -60,7 +60,7 @@ export function migrationInputFrom(snapshot: SpaceSnapshot): {
   const field = (entry: RawEntry, name: string): unknown => entry.fields[name]?.[locale]
   const text = (entry: RawEntry, name: string) => {
     const value = field(entry, name)
-    return typeof value === 'string' ? value : undefined
+    return typeof value === 'string' ? decodeEntities(value) : undefined
   }
   const ofType = (type: string) => snapshot.entries.filter((e) => e.sys.contentType.sys.id === type)
 
@@ -68,7 +68,7 @@ export function migrationInputFrom(snapshot: SpaceSnapshot): {
   // field or a link to an entry with a `category` field. Accept both.
   const category = (entry: RawEntry) => {
     const value = field(entry, 'category')
-    if (typeof value === 'string') return value
+    if (typeof value === 'string') return decodeEntities(value)
     if (isLink(value)) {
       const linked = byId.get(value.sys.id)
       return linked && (text(linked, 'category') ?? text(linked, 'name') ?? text(linked, 'title'))
@@ -110,4 +110,18 @@ export function migrationInputFrom(snapshot: SpaceSnapshot): {
     },
     skipped,
   }
+}
+
+const NAMED_ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' }
+
+/** Old Work text was saved with HTML entities (e.g. `Insights &amp; Strategy`); store plain text. */
+export function decodeEntities(text: string): string {
+  return text.replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (match, entity: string) => {
+    if (entity[0] === '#') {
+      const code =
+        entity[1] === 'x' || entity[1] === 'X' ? parseInt(entity.slice(2), 16) : parseInt(entity.slice(1), 10)
+      return Number.isNaN(code) ? match : String.fromCodePoint(code)
+    }
+    return NAMED_ENTITIES[entity.toLowerCase()] ?? match
+  })
 }

@@ -235,4 +235,45 @@ describe('planMigration', () => {
 
     expect(plan.clients).toEqual([{ id: 'client-nobody-inc', name: 'Nobody Inc', showOnLogoWall: false }])
   })
+
+  it('renames and merges Clients through the client name map', () => {
+    const plan = planMigration(
+      input({
+        works: [
+          work({ id: 'w1', clientName: 'Diageo', category: 'New Products', order: 1 }),
+          work({ id: 'w2', clientName: 'Diageo Innovation', category: 'Innovation', order: 2 }),
+          work({ id: 'w3', clientName: 'Unicef', order: 3 }),
+          work({ id: 'w4', clientName: 'LVMH/ Starboard', order: 4 }),
+        ],
+        logos: [{ fileName: 's.png', clientName: 'Starboard Cruise Services', aliases: ['Starboard'] }],
+        clientNames: {
+          'Diageo Innovation': 'Diageo',
+          unicef: 'UNICEF',
+          'LVMH/ Starboard': 'Starboard Cruise Services',
+        },
+      })
+    )
+    expect(plan.clients.map((c) => c.name).sort()).toEqual(['Diageo', 'Starboard Cruise Services', 'UNICEF'])
+    const diageo = plan.clients.find((c) => c.name === 'Diageo')!
+    expect(plan.caseStudies.filter((cs) => cs.clientId === diageo.id)).toHaveLength(2)
+    expect(plan.caseStudies.find((cs) => cs.sourceWorkId === 'w3')!.title).toBe('UNICEF: Brand Strategy')
+    const starboard = plan.clients.find((c) => c.name === 'Starboard Cruise Services')!
+    expect(starboard.showOnLogoWall).toBe(true)
+    expect(plan.caseStudies.find((cs) => cs.sourceWorkId === 'w4')!.clientId).toBe(starboard.id)
+  })
+
+  it('sorts Work entries with no order after the ordered ones', () => {
+    const plan = planMigration(
+      input({
+        works: [
+          work({ id: 'a', clientName: 'A', order: undefined }),
+          work({ id: 'b', clientName: 'B', order: 2 }),
+          work({ id: 'c', clientName: 'C', order: 1 }),
+          work({ id: 'd', clientName: 'D', order: undefined }),
+        ],
+      })
+    )
+    const byWork = Object.fromEntries(plan.caseStudies.map((cs) => [cs.sourceWorkId, cs.sortOrder]))
+    expect(byWork).toEqual({ c: 1, b: 2, a: 3, d: 4 })
+  })
 })

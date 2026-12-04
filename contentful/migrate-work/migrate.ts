@@ -28,6 +28,10 @@ import { planMigration, type Logo, type MigrationPlan } from './transform'
 
 const LOGO_DIR = fileURLToPath(new URL('./logos/', import.meta.url))
 const logos: Logo[] = JSON.parse(readFileSync(join(LOGO_DIR, 'logos.json'), 'utf8'))
+/** Work client spellings to rename or merge (owner decisions); see README. */
+const clientNames: Record<string, string> = JSON.parse(
+  readFileSync(fileURLToPath(new URL('./client-names.json', import.meta.url)), 'utf8')
+)
 
 const MIME_TYPES: Record<string, string> = {
   '.png': 'image/png',
@@ -146,7 +150,7 @@ async function main() {
   }
 
   const { input, skipped } = migrationInputFrom(snapshot)
-  const plan = planMigration({ ...input, logos })
+  const plan = planMigration({ ...input, logos, clientNames })
   plan.warnings.push(...draftsFromEarlierRuns(snapshot))
   console.log(formatPlan(plan, skipped))
 

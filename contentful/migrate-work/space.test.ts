@@ -85,4 +85,25 @@ describe('planning from a Contentful export', () => {
     expect(second.clients).toEqual([])
     expect(second.caseStudies).toEqual([])
   })
+
+  it('decodes HTML entities stored in old Work text fields', () => {
+    const snapshot = snapshotFromExport(exportFile)
+    const captain = snapshot.entries.find((e) => e.sys.id === '4kWorkCaptain1')!
+    const entityEntry = {
+      ...captain,
+      fields: {
+        ...captain.fields,
+        clientName: { 'en-US': 'Ben &amp; Jerry&#8217;s' },
+        category: { 'en-US': 'Insights &amp; Strategy' },
+        description: { 'en-US': 'Fast &lt;and&gt; &quot;fun&quot; &#x2014; done' },
+      },
+    }
+    const { input } = migrationInputFrom({ ...snapshot, entries: [entityEntry] })
+
+    expect(input.works[0]).toMatchObject({
+      clientName: 'Ben & Jerry’s',
+      category: 'Insights & Strategy',
+      description: 'Fast <and> "fun" — done',
+    })
+  })
 })

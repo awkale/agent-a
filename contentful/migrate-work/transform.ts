@@ -26,6 +26,12 @@ export interface Logo {
 export interface MigrationInput {
   works: WorkEntry[]
   logos: Logo[]
+  /**
+   * Work client spellings to rename, keyed by the Work spelling (compared ignoring
+   * case, accents, spacing and punctuation). Two spellings that map to the same name
+   * become one Client.
+   */
+  clientNames?: Record<string, string>
   /** What the space already holds of the new model. */
   existing: {
     clients: { id: string; name: string }[]
@@ -98,6 +104,11 @@ interface ClientDraft extends PlannedClient {
 export function planMigration(input: MigrationInput): MigrationPlan {
   const { existing } = input
   const warnings: string[] = []
+  const renames = new Map(Object.entries(input.clientNames ?? {}).map(([from, to]) => [nameKey(from), to]))
+  const clientNameOf = (w: WorkEntry) => {
+    const name = w.clientName.trim().replace(/\s+/g, ' ')
+    return renames.get(nameKey(name)) ?? name
+  }
   const works = [...input.works].sort(
     (a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.id.localeCompare(b.id)
   )
@@ -108,7 +119,7 @@ export function planMigration(input: MigrationInput): MigrationPlan {
     clientsByKey.set(nameKey(client.name), { ...client, showOnLogoWall: false, alreadyExists: true })
   }
   for (const w of works) {
-    const name = w.clientName.trim().replace(/\s+/g, ' ')
+    const name = clientNameOf(w)
     const key = nameKey(name)
     if (!clientsByKey.has(key)) {
       clientsByKey.set(key, {
@@ -161,12 +172,18 @@ export function planMigration(input: MigrationInput): MigrationPlan {
   }
   const existingCaseStudyIds = new Set(existing.caseStudies.map((cs) => cs.id))
 
+  // Work entries with no order go after every ordered one, keeping their sorted position.
+  const maxOrder = Math.max(0, ...works.map((w) => w.order ?? 0))
+  const sortOrderOf = new Map(
+    works.filter((w) => w.order === undefined).map((w, i) => [w.id, maxOrder + 1 + i] as const)
+  )
+
   const caseStudies: PlannedCaseStudy[] = []
   const worksToMigrate = works.filter((w) => !existingCaseStudyIds.has(`caseStudy-${w.id}`))
   for (const w of worksToMigrate) {
     const id = `caseStudy-${w.id}`
 
-    const client = clientsByKey.get(nameKey(w.clientName))!
+    const client = clientsByKey.get(nameKey(clientNameOf(w)))!
     const category = w.category?.trim() || undefined
     // A placeholder title that says whose work it is; editors rewrite it after migrating.
     const title = category ? `${client.name}: ${category}` : client.name
@@ -188,7 +205,7 @@ export function planMigration(input: MigrationInput): MigrationPlan {
       galleryAssetIds: w.exampleAssetIds,
       capabilities: category ? [category] : [],
       featured: false,
-      sortOrder: w.order ?? 0,
+      sortOrder: w.order ?? sortOrderOf.get(w.id)!,
     })
   }
 
