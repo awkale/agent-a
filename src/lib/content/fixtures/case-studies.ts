@@ -3,11 +3,7 @@ import { fixtureClients } from './clients'
 import { placeholderImage } from './placeholder-image'
 
 function imageMedia(alt: string, width: number, height: number): Media {
-  const image = placeholderImage(alt, width, height)
-  return {
-    kind: 'image',
-    image: { ...image, srcset: `${image.url} ${width}w` },
-  }
+  return { kind: 'image', image: placeholderImage(alt, width, height) }
 }
 
 const launchFilm: Media = {

@@ -158,12 +158,10 @@ describe('Contentful Case Studies', () => {
         alt: 'Bottle on the bar',
         width: 1600,
         height: 1067,
-        srcset: [
-          'https://images.ctfassets.net/space/hero/file.jpg?w=640&fm=webp&q=80 640w',
-          'https://images.ctfassets.net/space/hero/file.jpg?w=1024&fm=webp&q=80 1024w',
-          'https://images.ctfassets.net/space/hero/file.jpg?w=1600&fm=webp&q=80 1600w',
-          'https://images.ctfassets.net/space/hero/file.jpg?w=2400&fm=webp&q=80 2400w',
-        ].join(', '),
+        sources: [640, 1024, 1600, 2400].map((width) => ({
+          url: `https://images.ctfassets.net/space/hero/file.jpg?w=${width}&fm=webp&q=80`,
+          width,
+        })),
       },
     })
     expect(caseStudy?.gallery).toEqual([
@@ -175,10 +173,10 @@ describe('Contentful Case Studies', () => {
           alt: 'small title',
           width: 800,
           height: 600,
-          srcset: [
-            'https://images.ctfassets.net/space/small/file.jpg?w=640&fm=webp&q=80 640w',
-            'https://images.ctfassets.net/space/small/file.jpg?w=800&fm=webp&q=80 800w',
-          ].join(', '),
+          sources: [640, 800].map((width) => ({
+            url: `https://images.ctfassets.net/space/small/file.jpg?w=${width}&fm=webp&q=80`,
+            width,
+          })),
         },
       },
       {

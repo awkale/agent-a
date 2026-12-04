@@ -21,13 +21,12 @@ const caseStudies = await getCaseStudies()
     <div class="grid gap-x-12 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
       {caseStudies.map((caseStudy) => (
         <article data-reveal class="group relative flex flex-col">
-          {caseStudy.heroMedia?.kind === 'image' && (
-            <CaseStudyMedia
-              media={caseStudy.heroMedia}
-              sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 50vw, 100vw"
-              class="border-red mb-6 aspect-[4/3] border-b-8 object-cover"
-            />
-          )}
+          <CaseStudyMedia
+            media={caseStudy.heroMedia}
+            still
+            sizes="(min-width: 64rem) 22rem, (min-width: 40rem) 50vw, 100vw"
+            class="border-red mb-6 aspect-[4/3] border-b-8 object-cover"
+          />
           <p class="text-cool-gray-6 text-sm tracking-widest uppercase">
             {caseStudy.client.name}
           </p>

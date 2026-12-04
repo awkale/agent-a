@@ -13,7 +13,7 @@ import type {
   Media,
   Photo,
   PhotoKind,
-  PhotoSource,
+  PhotoPlacement,
   Pillar,
   RichTextBlock,
   RichTextInline,
@@ -29,6 +29,8 @@ interface AgentsSkeleton {
     title: EntryFieldTypes.Symbol
     bio: EntryFieldTypes.Text
     headshot: EntryFieldTypes.AssetLink
+    /** Added by contentful/content-types/0006. */
+    headshotAlt: EntryFieldTypes.Symbol
     order: EntryFieldTypes.Integer
   }
 }
@@ -44,7 +46,7 @@ interface ProcessSkeleton {
   }
 }
 
-/** Contentful type `photo` (contentful/content-types/0003-create-photo.cjs). */
+/** Contentful type `photo` (contentful/content-types/0003, placement fields 0005). */
 interface PhotoSkeleton {
   contentTypeId: 'photo'
   fields: {
@@ -53,6 +55,8 @@ interface PhotoSkeleton {
     kind: EntryFieldTypes.Symbol<PhotoKind>
     creditName: EntryFieldTypes.Symbol
     creditLink: EntryFieldTypes.Symbol
+    placement: EntryFieldTypes.Symbol<PhotoPlacement>
+    placementOrder: EntryFieldTypes.Integer
   }
 }
 
@@ -97,11 +101,23 @@ interface TestimonialSkeleton {
 
 type DeliveredAsset = Asset<'WITHOUT_UNRESOLVABLE_LINKS'>
 
-const HEADSHOT_WIDTH = 800
-const LOGO_WIDTH = 400
-/** Largest `src` width for Case Study images; srcset goes up to MEDIA_WIDTHS' max. */
-const MEDIA_WIDTH = 1600
-const MEDIA_WIDTHS = [640, 1024, 1600, 2400]
+/**
+ * The renditions an image is offered at: `widths` for the srcset, capped at
+ * `maxWidth` (default: the largest of `widths`) and never upscaled; `defaultWidth`
+ * for `src` (default: the largest rendition).
+ */
+interface Renditions {
+  widths: number[]
+  maxWidth?: number
+  defaultWidth?: number
+  quality: number
+}
+
+const HEADSHOT: Renditions = { widths: [400, 800, 1200], defaultWidth: 800, quality: 80 }
+const LOGO: Renditions = { widths: [200, 400, 800], defaultWidth: 400, quality: 80 }
+const MEDIA: Renditions = { widths: [640, 1024, 1600, 2400], defaultWidth: 1600, quality: 80 }
+/** Photos keep their original as the largest rendition, however wide. */
+const PHOTO: Renditions = { widths: [640, 1024, 1600, 2400], maxWidth: Infinity, quality: 75 }
 
 /** Editor-defined `order` ascending; entries without one go last. */
 function byOrder(a: { fields: { order?: number } }, b: { fields: { order?: number } }): number {
@@ -133,16 +149,18 @@ export function createContentfulSource(env: {
         .slice()
         .sort(byOrder)
         .flatMap((entry): Agent[] => {
-          const { firstName, lastName, title, bio, headshot } = entry.fields
+          const { firstName, lastName, title, bio, headshot, headshotAlt } = entry.fields
           const name = [firstName, lastName].filter(Boolean).join(' ')
-          const image = headshot && toImage(headshot, `${name}, headshot`, HEADSHOT_WIDTH)
+          // headshotAlt is required once 0006 runs; the fallbacks cover the time before.
+          const alt = headshotAlt?.trim() || (headshot && describedAs(headshot)) || `${name}, headshot`
+          const image = headshot && toImage(headshot, alt, HEADSHOT)
           if (!image) return [] // An Agent without a headshot is not ready to show.
           return [
             {
               id: entry.sys.id,
               name,
               title: title ?? '',
-              bio: bio ?? '',
+              bio: paragraphs(bio ?? ''),
               headshot: image,
             },
           ]
@@ -213,13 +231,13 @@ export function createContentfulSource(env: {
         .filter((entry) => entry.fields.name?.trim()) // A Client needs a name.
         .map((entry): Client => {
           const name = entry.fields.name.trim()
-          const logo = entry.fields.logo && toImage(entry.fields.logo, name, LOGO_WIDTH)
+          // The logo stands for the Client, so its alt text is always the Client name.
+          const logo = entry.fields.logo && toImage(entry.fields.logo, name, LOGO)
           return {
             id: entry.sys.id,
             name,
             showOnLogoWall: entry.fields.showOnLogoWall ?? false,
-            // The logo stands for the Client, so its alt text is always the Client name.
-            ...(logo && { logo: { ...logo, alt: name } }),
+            ...(logo && { logo }),
           }
         })
     },
@@ -306,23 +324,8 @@ function toMedia(asset: DeliveredAsset, fallbackAlt: string): Media | undefined 
       title: title || fallbackAlt,
     }
   }
-  const size = file.details?.image
-  if (!size) return undefined
-  const src = (w: number) => `https:${file.url}?w=${w}&fm=webp&q=80`
-  // Never upscale: stop at the original width.
-  const largest = Math.min(size.width, Math.max(...MEDIA_WIDTHS))
-  const widths = [...MEDIA_WIDTHS.filter((w) => w < largest), largest]
-  const width = Math.min(MEDIA_WIDTH, size.width)
-  return {
-    kind: 'image',
-    image: {
-      url: src(width),
-      alt: asset.fields.description?.trim() || title || fallbackAlt,
-      width,
-      height: Math.round((size.height * width) / size.width),
-      srcset: widths.map((w) => `${src(w)} ${w}w`).join(', '),
-    },
-  }
+  const image = toImage(asset, describedAs(asset) || title || fallbackAlt, MEDIA)
+  return image && { kind: 'image', image }
 }
 
 /** A Contentful rich-text node, typed only as far as the mapping below reads it. */
@@ -401,9 +404,6 @@ function toInlines(nodes: RichTextNode[]): RichTextInline[] {
   })
 }
 
-/** Widths a Photo is offered at; the original's width caps the list. */
-const PHOTO_WIDTHS = [640, 1024, 1600, 2400]
-
 type PhotoEntry = Entry<PhotoSkeleton, 'WITHOUT_UNRESOLVABLE_LINKS'>
 
 function withHeaderPhoto(link: PhotoEntry | undefined): {
@@ -413,43 +413,54 @@ function withHeaderPhoto(link: PhotoEntry | undefined): {
   return photo ? { headerPhoto: photo } : {}
 }
 
+const PLACEMENTS: readonly PhotoPlacement[] = ['hero', 'sectionBreak', 'letsTalk', 'none']
+
 /** A Photo entry as a domain Photo, or undefined if it is not ready to show. */
 function toPhoto(entry: PhotoEntry): Photo | undefined {
-  const { image, alt, kind, creditName, creditLink } = entry.fields
-  const file = image?.fields.file
-  const size = file?.details.image
+  const { image, alt, kind, creditName, creditLink, placement, placementOrder } = entry.fields
   const altText = alt?.trim()
-  if (!file?.url || !size || !altText) return undefined
-  const widths = [...PHOTO_WIDTHS.filter((w) => w < size.width), size.width]
-  const sources: PhotoSource[] = widths.map((width) => ({
-    url: `https:${file.url}?w=${width}&fm=webp&q=75`,
-    width,
-  }))
+  const rendered = altText && image && toImage(image, altText, PHOTO)
+  if (!rendered) return undefined
   const name = creditName?.trim()
   const url = creditLink?.trim()
   return {
     id: entry.sys.id,
-    alt: altText,
+    ...rendered,
     kind: kind === 'studio' ? 'studio' : 'atmosphere',
-    sources,
-    width: size.width,
-    height: size.height,
+    // Photos from before 0005, or with an unknown value, are placed nowhere.
+    placement: placement && PLACEMENTS.includes(placement) ? placement : 'none',
+    ...(typeof placementOrder === 'number' && { placementOrder }),
     ...(name && { credit: { name, ...(url && { url }) } }),
   }
 }
 
-/** Builds a resized WebP via the Contentful Images API. */
-function toImage(asset: Asset<'WITHOUT_UNRESOLVABLE_LINKS'>, fallbackAlt: string, maxWidth: number): Image | undefined {
+/** The asset's description, if an editor wrote one. */
+function describedAs(asset: DeliveredAsset): string | undefined {
+  return asset.fields.description?.trim() || undefined
+}
+
+/** An image asset as resized WebP renditions via the Contentful Images API. */
+function toImage(asset: DeliveredAsset, alt: string, renditions: Renditions): Image | undefined {
   const { file } = asset.fields
-  const size = file?.details.image
+  const size = file?.details?.image
   if (!file?.url || !size) return undefined
-  const width = Math.min(maxWidth, size.width)
-  const height = Math.round((size.height * width) / size.width)
-  const description = asset.fields.description?.trim()
+  const src = (w: number) => `https:${file.url}?w=${w}&fm=webp&q=${renditions.quality}`
+  const largest = Math.min(size.width, renditions.maxWidth ?? Math.max(...renditions.widths))
+  const widths = [...renditions.widths.filter((w) => w < largest), largest]
+  const width = Math.min(renditions.defaultWidth ?? largest, size.width)
   return {
-    url: `https:${file.url}?w=${width}&fm=webp&q=80`,
-    alt: description || fallbackAlt,
+    url: src(width),
+    alt,
     width,
-    height,
+    height: Math.round((size.height * width) / size.width),
+    sources: widths.map((w) => ({ url: src(w), width: w })),
   }
+}
+
+/** Plain text split into paragraphs at blank lines. */
+function paragraphs(text: string): string[] {
+  return text
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean)
 }

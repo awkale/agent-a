@@ -1,46 +1,61 @@
-import type { Photo, PhotoKind } from '../types'
+import type { Photo, PhotoKind, PhotoPlacement } from '../types'
 import { placeholderImage } from './placeholder-image'
 
 const WIDTHS = [640, 1280, 1920]
 
+interface PlaceholderOptions {
+  placement?: PhotoPlacement
+  placementOrder?: number
+  credit?: Photo['credit']
+}
+
 /** A placeholder Photo at several widths, 3:2, so fixture builds need no network. */
-function placeholderPhoto(id: string, kind: PhotoKind, alt: string, credit?: Photo['credit']): Photo {
-  const sources = WIDTHS.map((width) => {
-    const height = Math.round((width * 2) / 3)
-    return { url: placeholderImage(alt, width, height).url, width }
-  })
-  const largest = WIDTHS[WIDTHS.length - 1]!
+function placeholderPhoto(
+  id: string,
+  kind: PhotoKind,
+  alt: string,
+  { placement = 'none', placementOrder, credit }: PlaceholderOptions = {}
+): Photo {
   return {
     id,
-    alt,
+    ...placeholderImage(alt, 1920, 1280, WIDTHS),
     kind,
-    sources,
-    width: largest,
-    height: Math.round((largest * 2) / 3),
+    placement,
+    ...(placementOrder !== undefined && { placementOrder }),
     ...(credit && { credit }),
   }
 }
 
-/** Fixture Photos. Real photos are sourced separately. */
+/**
+ * Fixture Photos. Real photos are sourced separately. Placed like the homepage
+ * expects: three in the hero, two section breaks, one beside "Let's talk".
+ */
 export const fixturePhotos = {
   cityAtDusk: placeholderPhoto('photo-city-at-dusk', 'atmosphere', 'Manhattan street at dusk, seen from above', {
-    name: 'Placeholder Photographer',
-    url: 'https://unsplash.com/',
+    placement: 'hero',
+    placementOrder: 1,
+    credit: { name: 'Placeholder Photographer', url: 'https://unsplash.com/' },
   }),
   studioWhiteboard: placeholderPhoto(
     'photo-studio-whiteboard',
     'studio',
-    'Agent A team sketching ideas on a whiteboard'
+    'Agent A team sketching ideas on a whiteboard',
+    { placement: 'hero', placementOrder: 2 }
   ),
   paperTexture: placeholderPhoto('photo-paper-texture', 'atmosphere', 'Close-up of folded paper texture', {
-    name: 'Credit Without Link',
+    placement: 'hero',
+    credit: { name: 'Credit Without Link' },
   }),
   bridgeAtNight: placeholderPhoto('photo-bridge-at-night', 'atmosphere', 'Manhattan Bridge lit up at night', {
-    name: 'Placeholder Photographer',
-    url: 'https://unsplash.com/',
+    placement: 'sectionBreak',
+    credit: { name: 'Placeholder Photographer', url: 'https://unsplash.com/' },
   }),
-  studioWorkshop: placeholderPhoto('photo-studio-workshop', 'studio', 'Agents running a workshop around a long table'),
-  neonSign: placeholderPhoto('photo-neon-sign', 'atmosphere', 'Red neon sign reflected in a wet window'),
+  studioWorkshop: placeholderPhoto('photo-studio-workshop', 'studio', 'Agents running a workshop around a long table', {
+    placement: 'letsTalk',
+  }),
+  neonSign: placeholderPhoto('photo-neon-sign', 'atmosphere', 'Red neon sign reflected in a wet window', {
+    placement: 'sectionBreak',
+  }),
 } satisfies Record<string, Photo>
 
 /** Every fixture Photo, oldest first (the order Contentful returns them in). */

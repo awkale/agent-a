@@ -74,6 +74,11 @@ describe('Contentful Clients', () => {
           alt: 'Northwind',
           width: 400,
           height: 200,
+          sources: [
+            { url: 'https://images.ctfassets.net/space/nw/logo.png?w=200&fm=webp&q=80', width: 200 },
+            { url: 'https://images.ctfassets.net/space/nw/logo.png?w=400&fm=webp&q=80', width: 400 },
+            { url: 'https://images.ctfassets.net/space/nw/logo.png?w=800&fm=webp&q=80', width: 800 },
+          ],
         },
       },
       { id: 'c2', name: 'Acme', showOnLogoWall: false },
@@ -102,5 +107,24 @@ describe('Contentful Photos', () => {
     const photos = await source.getPhotos()
     expect(photos.map((p) => p.id)).toEqual(['p1'])
     expect(photos[0]).toMatchObject({ alt: 'A street', kind: 'atmosphere', width: 1200, height: 800 })
+  })
+
+  it('maps homepage placement and placement order; a Photo without a placement is placed nowhere', async () => {
+    getEntries.mockResolvedValue({
+      items: [
+        {
+          sys: { id: 'p1' },
+          fields: { image: imageAsset('a'), alt: 'Hero', kind: 'studio', placement: 'hero', placementOrder: 2 },
+        },
+        { sys: { id: 'p2' }, fields: { image: imageAsset('b'), alt: 'Unplaced', kind: 'atmosphere' } },
+        { sys: { id: 'p3' }, fields: { image: imageAsset('c'), alt: 'Odd', kind: 'atmosphere', placement: 'footer' } },
+      ],
+    })
+    const photos = await source.getPhotos()
+    expect(photos.map((p) => [p.id, p.placement, p.placementOrder])).toEqual([
+      ['p1', 'hero', 2],
+      ['p2', 'none', undefined],
+      ['p3', 'none', undefined],
+    ])
   })
 })

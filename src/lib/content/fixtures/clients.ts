@@ -1,7 +1,7 @@
 import type { Client } from '../types'
 import { placeholderImage } from './placeholder-image'
 
-const logo = (name: string) => placeholderImage(name, 400, 200)
+const logo = (name: string) => placeholderImage(name, 400, 200, [200, 400])
 
 /**
  * Fixture Clients. Fictional brands, so fixture builds never pass for real work.

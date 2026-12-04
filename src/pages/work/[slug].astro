@@ -13,16 +13,14 @@ export const getStaticPaths = (async () => {
 
 const found = await getCaseStudy(Astro.params.slug)
 if (!found) throw new Error(`No Case Study with slug "${Astro.params.slug}"`)
-const { caseStudy, next } = found
+const { caseStudy, next, shareImage } = found
 const { heroMedia } = caseStudy
-// Shared links preview with the hero image; a video hero falls back to the site default.
-const shareImage = heroMedia?.kind === 'image' ? heroMedia.image.url : undefined
 ---
 
 <BaseLayout
   title={`${caseStudy.title} for ${caseStudy.client.name}`}
   description={caseStudy.summary}
-  image={shareImage}
+  image={shareImage?.url}
 >
   <article>
     <header class="mb-12 md:mb-16">

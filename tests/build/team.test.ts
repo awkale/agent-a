@@ -22,11 +22,27 @@ describe('/team', () => {
     expect(names).toEqual(fixtureAgents.map((agent) => agent.name))
   })
 
-  it('puts each bio in a native disclosure element', () => {
+  it('puts each bio in a native disclosure element, one paragraph per bio paragraph', () => {
     for (const agent of fixtureAgents) {
-      const details = page('article details').filter((_, el) => page(el).text().includes(agent.bio))
+      const details = page('article')
+        .filter((_, el) => page(el).find('h2').text().includes(agent.name))
+        .find('details')
       expect(details, agent.name).toHaveLength(1)
       expect(details.find('summary').text().trim()).not.toBe('')
+      const paragraphs = details
+        .find('p')
+        .map((_, el) => page(el).text().trim())
+        .get()
+      expect(paragraphs, agent.name).toEqual(agent.bio)
     }
+    // The fixtures include a bio with more than one paragraph.
+    expect(fixtureAgents.some((agent) => agent.bio.length > 1)).toBe(true)
+  })
+
+  it('offers each headshot at several widths', () => {
+    page('article img').each((_, img) => {
+      expect(page(img).attr('srcset')?.match(/ \d+w/g)?.length).toBeGreaterThan(1)
+      expect(page(img).attr('sizes')).toBeTruthy()
+    })
   })
 })

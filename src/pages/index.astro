@@ -1,33 +1,32 @@
 ---
 import CaseStudyMedia from '../components/CaseStudyMedia.astro'
+import ContentImage from '../components/ContentImage.astro'
 import Photo from '../components/Photo.astro'
 import Testimonials from '../components/Testimonials.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import {
-  getAgents,
   getFeaturedCaseStudies,
   getHomepagePhotos,
   getHomepageTestimonials,
   getLogoWallClients,
   getPillars,
+  getTeaserAgents,
+  pillarLabel,
 } from '../lib/content'
 import { SITE_NAME } from '../site'
 
-const [pillars, featuredCaseStudies, logoWallClients, testimonials, agents, photos] =
+const [pillars, featuredCaseStudies, logoWallClients, testimonials, teaserAgents, photos] =
   await Promise.all([
     getPillars(),
     getFeaturedCaseStudies(),
     getLogoWallClients(),
     getHomepageTestimonials(),
-    getAgents(),
+    getTeaserAgents(),
     getHomepagePhotos(),
   ])
 
 const VALUES = ['Truth', 'Ideas', 'Courage'] as const
-const TEASER_AGENTS = 4
-const teaserAgents = agents.slice(0, TEASER_AGENTS)
 const [firstBreak, secondBreak] = photos.breaks
-const twoDigits = (n: number) => String(n).padStart(2, '0')
 
 // Layered hero grid: each Photo has its own place, ratio and treatment.
 const heroLayout = [
@@ -77,7 +76,7 @@ const heroLayout = [
       {pillars.map((pillar) => (
         <li class="border-cool-gray-11 border-t pt-6">
           <span data-pillar-number class="font-brand text-red block text-5xl leading-none">
-            {twoDigits(pillar.number)}
+            {pillarLabel(pillar)}
           </span>
           <h3 class="font-brand mt-4 text-2xl">{pillar.name}</h3>
           <p class="text-cool-gray-1 mt-3 text-lg leading-relaxed">{pillar.description}</p>
@@ -110,15 +109,18 @@ const heroLayout = [
       <div class="mt-12 grid gap-x-12 gap-y-16 md:grid-cols-2">
         {featuredCaseStudies.map((caseStudy) => (
           <article class="group relative flex flex-col">
-            {caseStudy.heroMedia?.kind === 'image' ? (
-              <CaseStudyMedia
-                media={caseStudy.heroMedia}
-                sizes="(min-width: 768px) 540px, 100vw"
-                class="border-red mb-6 aspect-[4/3] border-b-8 object-cover"
+            <CaseStudyMedia
+              media={caseStudy.heroMedia}
+              still
+              sizes="(min-width: 768px) 540px, 100vw"
+              class="border-red mb-6 aspect-[4/3] border-b-8 object-cover"
+            >
+              <div
+                slot="fallback"
+                aria-hidden="true"
+                class="bg-cool-gray-11 border-red mb-6 aspect-[4/3] border-b-8"
               />
-            ) : (
-              <div aria-hidden="true" class="bg-cool-gray-11 border-red mb-6 aspect-[4/3] border-b-8" />
-            )}
+            </CaseStudyMedia>
             <p class="text-cool-gray-6 text-sm tracking-widest uppercase">
               {caseStudy.client.name}
             </p>
@@ -158,13 +160,9 @@ const heroLayout = [
       <ul class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
         {logoWallClients.map((client) => (
           <li class="bg-paper flex aspect-[3/2] items-center justify-center p-6">
-            <img
-              src={client.logo.url}
-              alt={client.logo.alt}
-              width={client.logo.width}
-              height={client.logo.height}
-              loading="lazy"
-              decoding="async"
+            <ContentImage
+              image={client.logo}
+              sizes="(min-width: 80rem) 10rem, (min-width: 40rem) 30vw, 45vw"
               class="max-h-full w-auto object-contain grayscale"
             />
           </li>
@@ -183,13 +181,9 @@ const heroLayout = [
       <ul class="mt-12 grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4 lg:gap-x-12">
         {teaserAgents.map((agent) => (
           <li>
-            <img
-              src={agent.headshot.url}
-              alt={agent.headshot.alt}
-              width={agent.headshot.width}
-              height={agent.headshot.height}
-              loading="lazy"
-              decoding="async"
+            <ContentImage
+              image={agent.headshot}
+              sizes="(min-width: 64rem) 16rem, 50vw"
               class="border-red mb-4 aspect-square w-full border-b-8 object-cover grayscale"
             />
             <h3 class="font-brand text-2xl leading-none">{agent.name}</h3>

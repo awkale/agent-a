@@ -87,6 +87,13 @@ describe('/', () => {
       expect(fixtureCaseStudies.filter((c) => !c.featured).map((c) => c.title)).toContain('Acme Glow skincare line')
     })
 
+    it('shows the hero image on a card, or a plain panel when the hero media is a video', () => {
+      const cards = featured.find('article')
+      expect(cards.first().find('img').attr('alt')).toBe('Northwind Reserve hero shot')
+      expect(cards.last().find('img, video')).toHaveLength(0)
+      expect(cards.last().find('div[aria-hidden="true"]')).toHaveLength(1)
+    })
+
     it('shows the Client on each card', () => {
       expect(featured.find('article').first().text()).toContain('Northwind Spirits')
     })
@@ -107,6 +114,15 @@ describe('/', () => {
       expect(fixtureClients.acme.showOnLogoWall).toBe(false)
       expect(fixtureClients.initech.showOnLogoWall).toBe(true)
       expect(fixtureClients.initech.logo).toBeUndefined()
+    })
+
+    it('offers each logo at several widths', () => {
+      section('logo-wall')
+        .find('img')
+        .each((_, img) => {
+          expect(page(img).attr('srcset')?.match(/ \d+w/g)?.length).toBeGreaterThan(1)
+          expect(page(img).attr('sizes')).toBeTruthy()
+        })
     })
   })
 
@@ -149,6 +165,13 @@ describe('/', () => {
         .get()
       expect(names).toEqual(fixtureAgents.slice(0, 4).map((a) => a.name))
       expect(agents.find('a[href="/team"]')).toHaveLength(1)
+    })
+
+    it('offers each headshot at several widths', () => {
+      agents.find('img').each((_, img) => {
+        expect(page(img).attr('srcset')?.match(/ \d+w/g)?.length).toBeGreaterThan(1)
+        expect(page(img).attr('sizes')).toBeTruthy()
+      })
     })
   })
 

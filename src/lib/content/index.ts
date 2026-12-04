@@ -11,8 +11,10 @@ import type {
   CaseStudyWithNext,
   ContentSource,
   HomepagePhotos,
+  Image,
   LogoWallClient,
   Photo,
+  PhotoPlacement,
   Pillar,
   Testimonial,
 } from './types'
@@ -24,13 +26,13 @@ export type {
   Client,
   HomepagePhotos,
   Image,
+  ImageSource,
   LogoWallClient,
   Media,
   Photo,
   PhotoKind,
-  PhotoSource,
+  PhotoPlacement,
   Pillar,
-  ResponsiveImage,
   RichTextBlock,
   RichTextInline,
   Testimonial,
@@ -61,9 +63,26 @@ export async function getAgents(): Promise<Agent[]> {
   return (await contentSource()).getAgents()
 }
 
+const TEASER_AGENTS = 4
+
+/** The Agents in the homepage teaser: the first four, in the editor-defined order. */
+export async function getTeaserAgents(): Promise<Agent[]> {
+  return (await getAgents()).slice(0, TEASER_AGENTS)
+}
+
 /** All Pillars of the approach, in the editor-defined order, numbered from 1. */
 export async function getPillars(): Promise<Pillar[]> {
   return (await contentSource()).getPillars()
+}
+
+/** A Pillar's number as shown on the site: two digits, e.g. 01, 02… */
+export function pillarLabel(pillar: Pick<Pillar, 'number'>): string {
+  return String(pillar.number).padStart(2, '0')
+}
+
+/** An image's renditions as a `srcset` attribute: `<url> <width>w`, smallest first. */
+export function srcset(image: Image): string {
+  return image.sources.map((source) => `${source.url} ${source.width}w`).join(', ')
 }
 
 /** All Case Studies, in sort order. Empty until the Case Study content type exists. */
@@ -90,17 +109,23 @@ const HERO_PHOTOS = 3
 const PHOTO_BREAKS = 2
 
 /**
- * Where each Photo goes on the homepage, oldest Photos first, none used twice:
- * the hero grid takes the first three; "Let's talk" takes the next studio Photo
- * (people at work), or else the next Photo; up to two more become section breaks.
+ * The homepage's Photos, where editors placed them: up to three in the hero grid,
+ * up to two section breaks and one beside "Let's talk". Within a placement,
+ * Photos go by placement order, then oldest upload first.
  */
 export async function getHomepagePhotos(): Promise<HomepagePhotos> {
   const photos = await (await contentSource()).getPhotos()
-  const hero = photos.slice(0, HERO_PHOTOS)
-  const rest = photos.slice(HERO_PHOTOS)
-  const letsTalk: Photo | undefined = rest.find((photo) => photo.kind === 'studio') ?? rest[0]
-  const breaks = rest.filter((photo) => photo !== letsTalk).slice(0, PHOTO_BREAKS)
-  return { hero, breaks, ...(letsTalk && { letsTalk }) }
+  const placed = (placement: PhotoPlacement) =>
+    photos
+      .filter((photo) => photo.placement === placement)
+      // Stable sort: equal placement orders keep upload order.
+      .sort((a, b) => (a.placementOrder ?? Number.MAX_SAFE_INTEGER) - (b.placementOrder ?? Number.MAX_SAFE_INTEGER))
+  const [letsTalk]: (Photo | undefined)[] = placed('letsTalk')
+  return {
+    hero: placed('hero').slice(0, HERO_PHOTOS),
+    breaks: placed('sectionBreak').slice(0, PHOTO_BREAKS),
+    ...(letsTalk && { letsTalk }),
+  }
 }
 
 /** Fewer Testimonials than this and the homepage section would look thin. */
@@ -124,8 +149,12 @@ export async function getCaseStudy(slug: string): Promise<CaseStudyWithNext | un
 }
 
 function withNext(caseStudies: CaseStudy[]): CaseStudyWithNext[] {
-  return caseStudies.map((caseStudy, i) => ({
-    caseStudy,
-    next: caseStudies[(i + 1) % caseStudies.length]!,
-  }))
+  return caseStudies.map((caseStudy, i) => {
+    const { heroMedia } = caseStudy
+    return {
+      caseStudy,
+      next: caseStudies[(i + 1) % caseStudies.length]!,
+      ...(heroMedia?.kind === 'image' && { shareImage: heroMedia.image }),
+    }
+  })
 }

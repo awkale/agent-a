@@ -29,6 +29,12 @@ describe('/work', () => {
     expect(capabilities).toEqual(['Brand Strategy', 'Innovation', 'Packaging'])
     expect(first.find('a').attr('href')).toBe('/work/northwind-reserve/')
   })
+
+  it('shows the hero image on cards that have one, and nothing for a video hero', () => {
+    const imageCounts = cards.map((_, el) => page(el).find('img').length).get()
+    expect(imageCounts).toEqual([1, 1, 0])
+    expect(cards.find('video')).toHaveLength(0)
+  })
 })
 
 describe('/work/<slug>', () => {

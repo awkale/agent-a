@@ -14,7 +14,7 @@
  *
  * The credit, when the Photo has one, shows as small text under the image.
  */
-import type { Photo } from '../lib/content'
+import { srcset, type Photo } from '../lib/content'
 
 export type PhotoTreatment = 'mono' | 'duotone'
 export type PhotoRatio = '3:2' | '1:1' | '4:5'
@@ -37,13 +37,10 @@ const {
   class: className,
 } = Astro.props
 
-const sources = [...photo.sources].sort((a, b) => a.width - b.width)
-const largest = sources[sources.length - 1]!
-const srcset = sources.map((s) => `${s.url} ${s.width}w`).join(', ')
 const [ratioW, ratioH] = ratio.split(':').map(Number) as [number, number]
 // Rendered box, in the chosen ratio, at the largest width (prevents layout shift).
-const {width} = largest
-const height = Math.round((largest.width * ratioH) / ratioW)
+const { width } = photo
+const height = Math.round((width * ratioH) / ratioW)
 ---
 
 <figure
@@ -55,8 +52,8 @@ const height = Math.round((largest.width * ratioH) / ratioW)
 >
   <div class="photo-frame" style={`aspect-ratio: ${ratioW} / ${ratioH}`}>
     <img
-      src={largest.url}
-      srcset={srcset}
+      src={photo.url}
+      srcset={srcset(photo)}
       sizes={sizes}
       alt={photo.alt}
       width={width}

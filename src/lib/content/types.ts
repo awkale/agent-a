@@ -3,12 +3,26 @@
  * Pages and components use only these, never Contentful response shapes.
  */
 
-/** An image ready to render. `alt` is never empty. */
-export interface Image {
+/** One rendition of an image at a given pixel width. */
+export interface ImageSource {
   url: string
+  width: number
+}
+
+/**
+ * An image ready to render responsively. Every image on the site (headshots,
+ * logos, Case Study media, Photos) has this shape.
+ */
+export interface Image {
+  /** The default rendition, for `src`. */
+  url: string
+  /** Never empty. */
   alt: string
+  /** Pixel size of the default rendition; gives the aspect ratio. */
   width: number
   height: number
+  /** Every rendition, smallest first, for `srcset`. At least one. */
+  sources: ImageSource[]
 }
 
 /** A member of the Agent A team. */
@@ -16,8 +30,8 @@ export interface Agent {
   id: string
   name: string
   title: string
-  /** Plain text; paragraphs separated by blank lines. */
-  bio: string
+  /** Plain-text paragraphs; empty when the Agent has no bio. */
+  bio: string[]
   headshot: Image
 }
 
@@ -29,26 +43,26 @@ export interface Agent {
  */
 export type PhotoKind = 'studio' | 'atmosphere'
 
-/** One rendition of a Photo at a given pixel width. */
-export interface PhotoSource {
-  url: string
-  width: number
-}
+/**
+ * Where an editor placed a Photo on the homepage:
+ * - hero: the layered grid at the top
+ * - sectionBreak: a full-width break between sections
+ * - letsTalk: beside the "Let's talk" call to action
+ * - none: not on the homepage (Pillar header Photos are linked from the Pillar)
+ */
+export type PhotoPlacement = 'hero' | 'sectionBreak' | 'letsTalk' | 'none'
 
 /**
  * A photograph in Agent A's photo treatment (see components/Photo.astro).
  * The source file is untreated; black-and-white or duotone is applied in CSS.
+ * Its default rendition (`url`, `width`, `height`) is the largest.
  */
-export interface Photo {
+export interface Photo extends Image {
   id: string
-  /** Never empty. */
-  alt: string
   kind: PhotoKind
-  /** The same image at several widths, smallest first. At least one. */
-  sources: PhotoSource[]
-  /** Intrinsic size of the original, for its aspect ratio. */
-  width: number
-  height: number
+  placement: PhotoPlacement
+  /** Order within the placement, lowest first; unordered Photos go after, oldest first. */
+  placementOrder?: number
   /** Photographer credit, e.g. for Unsplash. */
   credit?: { name: string; url?: string }
 }
@@ -56,7 +70,7 @@ export interface Photo {
 /** One numbered part of Agent A's approach. */
 export interface Pillar {
   id: string
-  /** 1-based position in the approach; shown as 01, 02, 03… */
+  /** 1-based position in the approach; shown as 01, 02, 03… (see pillarLabel) */
   number: number
   name: string
   /** Plain text. */
@@ -64,15 +78,9 @@ export interface Pillar {
   headerPhoto?: Photo
 }
 
-/** An image with a srcset of resized versions, for responsive rendering. */
-export interface ResponsiveImage extends Image {
-  /** `<url> <width>w` candidates, smallest first. */
-  srcset: string
-}
-
 /** A real project image or video (never stock). */
 export type Media =
-  | { kind: 'image'; image: ResponsiveImage }
+  | { kind: 'image'; image: Image }
   | {
       kind: 'video'
       url: string
@@ -148,6 +156,8 @@ export interface CaseStudy {
 export interface CaseStudyWithNext {
   caseStudy: CaseStudy
   next: CaseStudy
+  /** The image for link previews (Open Graph): the hero image, if the hero media is one. */
+  shareImage?: Image
 }
 
 /** A quote about working with Agent A, attributed to a named person at a Client. */
@@ -173,7 +183,7 @@ export interface ContentSource {
   getCaseStudies(): Promise<CaseStudy[]>
   /** All Clients, on the logo wall or not. Empty until the content type exists. */
   getClients(): Promise<Client[]>
-  /** All Photos, oldest first. Empty until the content type exists. */
+  /** All Photos, oldest upload first. Empty until the content type exists. */
   getPhotos(): Promise<Photo[]>
   /** All published Testimonials, oldest first. Empty until the content type exists. */
   getTestimonials(): Promise<Testimonial[]>
