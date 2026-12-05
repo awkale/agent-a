@@ -45,7 +45,7 @@
     "axe-core": "^4.14.1",
     "cheerio": "^1.2.0",
     "contentful-management": "^12.21.1",
-    "contentful-migration": "^4.32.0",
+    "contentful-migration": "^5.1.1",
     "jsdom": "^31.0.1",
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
