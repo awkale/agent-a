@@ -17,6 +17,7 @@ describe('/', () => {
       .get()
     expect(order).toEqual([
       'hero',
+      'statement',
       'pillars',
       'featured-case-studies',
       'logo-wall',

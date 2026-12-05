@@ -3,13 +3,17 @@
  * Agent A's photo treatment. Use it for every Photo so internal shoots and
  * stock from different photographers look like one voice.
  *
- * - treatment: "mono" (black-and-white, default) or "duotone" (black to brand red).
- *   Applied in CSS; source files stay untouched.
+ * - treatment: "mono" (default): black-and-white at rest, turning to full colour on
+ *   hover, or as it scrolls through the middle of the screen on touch screens.
+ *   "duotone": black to brand red, always. Applied in CSS; source files stay untouched.
  * - ratio: "3:2" (default), "1:1" or "4:5". The photo is cropped to fill it.
  * - sizes: the `sizes` attribute for the responsive srcset. Pass the real
  *   layout width (e.g. "(min-width: 768px) 50vw, 100vw") for smaller downloads.
  * - priority: for a Photo above the fold (e.g. a hero). Loads eagerly with high
  *   fetch priority. Otherwise Photos lazy-load.
+ * - parallax: how far (in % of its height) the image drifts inside its frame as the
+ *   page scrolls, e.g. 8. Off by default. The motion script does the drifting.
+ * - frameClass: extra classes for the image frame (e.g. a fixed height instead of the ratio).
  * - class: extra classes for the outer <figure>.
  *
  * The credit, when the Photo has one, shows as small text under the image.
@@ -25,6 +29,8 @@ interface Props {
   ratio?: PhotoRatio
   sizes?: string
   priority?: boolean
+  parallax?: number
+  frameClass?: string
   class?: string
 }
 
@@ -34,6 +40,8 @@ const {
   ratio = '3:2',
   sizes = '100vw',
   priority = false,
+  parallax,
+  frameClass,
   class: className,
 } = Astro.props
 
@@ -50,7 +58,11 @@ const height = Math.round((width * ratioH) / ratioW)
   data-ratio={ratio}
   class:list={['photo', className]}
 >
-  <div class="photo-frame" style={`aspect-ratio: ${ratioW} / ${ratioH}`}>
+  <div
+    class:list={['photo-frame', frameClass]}
+    style={frameClass ? undefined : `aspect-ratio: ${ratioW} / ${ratioH}`}
+    data-parallax={parallax}
+  >
     <img
       src={photo.url}
       srcset={srcset(photo)}
@@ -79,6 +91,7 @@ const height = Math.round((width * ratioH) / ratioW)
 
 <style>
   .photo-frame {
+    position: relative;
     overflow: hidden;
     background-color: var(--color-ink);
   }
@@ -89,6 +102,24 @@ const height = Math.round((width * ratioH) / ratioW)
     height: 100%;
     object-fit: cover;
     filter: grayscale(1) contrast(1.05);
+  }
+
+  /* Room for the image to drift when the motion script runs parallax on it. */
+  :global(html.motion) .photo-frame[data-parallax] img {
+    scale: 1.18;
+  }
+
+  /* Colour on hover (the photo, or a card link around it); on touch screens, while in view. */
+  [data-treatment='mono']:hover img,
+  :global(a:hover) [data-treatment='mono'] img,
+  :global(.group:hover) [data-treatment='mono'] img {
+    filter: none;
+  }
+
+  @media (hover: none) {
+    [data-treatment='mono'][data-in-view] img {
+      filter: none;
+    }
   }
 
   /* Duotone: greyscale multiplied over brand red, so whites become red and blacks stay black. */
@@ -102,10 +133,10 @@ const height = Math.round((width * ratioH) / ratioW)
   }
 
   .photo-credit {
-    margin-top: 0.5rem;
+    margin-top: 0.75rem;
     font-size: 0.75rem;
     line-height: 1rem;
-    color: var(--color-cool-gray-6);
+    color: var(--theme-subtle);
   }
 
   .photo-credit a {
@@ -114,6 +145,6 @@ const height = Math.round((width * ratioH) / ratioW)
   }
 
   .photo-credit a:hover {
-    color: var(--color-paper);
+    color: var(--theme-fg);
   }
 </style>

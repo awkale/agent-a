@@ -32,19 +32,33 @@ function contrast(a: string, b: string): number {
 const NORMAL_TEXT = 4.5
 const LARGE_TEXT = 3 // also the minimum for focus indicators and form field borders
 
-describe('theme colour pairs', () => {
-  const [ink, paper, red] = [themeColor('ink'), themeColor('paper'), themeColor('red')]
+describe('colour band text pairs', () => {
+  const [ink, paper, red, stone, muted] = ['ink', 'paper', 'red', 'stone', 'muted'].map(themeColor) as [
+    string,
+    string,
+    string,
+    string,
+    string,
+  ]
 
-  it.each(['paper', 'cool-gray-1', 'cool-gray-6'])('%s text on the ink background passes AA', (name) => {
-    expect(contrast(themeColor(name), ink)).toBeGreaterThanOrEqual(NORMAL_TEXT)
+  it.each([
+    ['ink text on paper', ink, paper],
+    ['muted text on paper', muted, paper],
+    ['ink text on stone', ink, stone],
+    ['muted text on stone', muted, stone],
+    ['paper text on ink', paper, ink],
+    ['cool-gray-6 text on ink', themeColor('cool-gray-6'), ink],
+    ['paper text on red (footer, buttons)', paper, red],
+    ['red text on paper', red, paper],
+  ])('%s passes AA', (_, text, background) => {
+    expect(contrast(text, background)).toBeGreaterThanOrEqual(NORMAL_TEXT)
   })
 
-  it('paper text on red (footer, buttons) passes AA', () => {
-    expect(contrast(paper, red)).toBeGreaterThanOrEqual(NORMAL_TEXT)
-  })
-
-  it('red on ink passes AA for large display text and focus outlines', () => {
-    expect(contrast(red, ink)).toBeGreaterThanOrEqual(LARGE_TEXT)
+  it.each([
+    ['red on ink', red, ink],
+    ['red on stone', red, stone],
+  ])('%s passes AA for large display text and focus outlines', (_, text, background) => {
+    expect(contrast(text, background)).toBeGreaterThanOrEqual(LARGE_TEXT)
   })
 })
 
@@ -93,6 +107,13 @@ describe('brand red as text', () => {
     page('[class*="bg-red"]').each((_, el) => {
       if (!classes(page, el).includes('bg-red')) return
       expect(classes(page, el), page.html(el)?.slice(0, 200)).toContain('text-paper')
+    })
+  })
+
+  it.each(pages)('%s puts red text only on paper, stone or ink bands, never on red', (_, page) => {
+    page('[data-theme="red"] [class*="text-red"]').each((_, el) => {
+      const theme = page(el).closest('[data-theme]').attr('data-theme')
+      expect(theme, page.html(el)?.slice(0, 200)).not.toBe('red')
     })
   })
 })

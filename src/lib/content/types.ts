@@ -107,7 +107,7 @@ export interface LogoWallClient extends Client {
 
 /** The Photos placed on the homepage, each used at most once. */
 export interface HomepagePhotos {
-  /** The layered grid in the hero. */
+  /** The photo mosaic under the hero. */
   hero: Photo[]
   /** Full-width breaks between sections, in page order. */
   breaks: Photo[]

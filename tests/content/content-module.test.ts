@@ -54,18 +54,18 @@ describe('getHomepagePhotos', () => {
       placed('new-unordered', 'hero'),
       placed('first', 'hero', 1),
     ])
-    expect(ids((await content.getHomepagePhotos()).hero)).toEqual(['first', 'second', 'old-unordered'])
+    expect(ids((await content.getHomepagePhotos()).hero)).toEqual(['first', 'second', 'old-unordered', 'new-unordered'])
   })
 
-  it('takes at most three hero Photos, two section breaks and one "Let’s talk" Photo', async () => {
+  it('takes at most six hero Photos (the mosaic), two section breaks and one "Let’s talk" Photo', async () => {
     vi.spyOn(fixtureSource, 'getPhotos').mockResolvedValue([
-      ...['h1', 'h2', 'h3', 'h4'].map((id) => placed(id, 'hero')),
+      ...['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7'].map((id) => placed(id, 'hero')),
       ...['b1', 'b2', 'b3'].map((id) => placed(id, 'sectionBreak')),
       placed('t2', 'letsTalk', 2),
       placed('t1', 'letsTalk', 1),
     ])
     const photos = await content.getHomepagePhotos()
-    expect(ids(photos.hero)).toEqual(['h1', 'h2', 'h3'])
+    expect(ids(photos.hero)).toEqual(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])
     expect(ids(photos.breaks)).toEqual(['b1', 'b2'])
     expect(photos.letsTalk?.id).toBe('t1')
   })
@@ -81,6 +81,23 @@ describe('getTeaserAgents', () => {
     const agent = (id: string): Agent => ({ ...fixtureAgents[0]!, id })
     vi.spyOn(fixtureSource, 'getAgents').mockResolvedValue(['a', 'b', 'c', 'd', 'e'].map(agent))
     expect((await content.getTeaserAgents()).map((a) => a.id)).toEqual(['a', 'b', 'c', 'd'])
+  })
+})
+
+describe('getStudioPhotos', () => {
+  it('returns studio Photos only, at most three, in placement order', async () => {
+    const studio = (id: string, placementOrder?: number): Photo => ({
+      ...placed(id, 'hero', placementOrder),
+      kind: 'studio',
+    })
+    vi.spyOn(fixtureSource, 'getPhotos').mockResolvedValue([
+      placed('stock', 'hero', 1),
+      studio('s3', 3),
+      studio('s1', 1),
+      studio('s-unordered'),
+      studio('s2', 2),
+    ])
+    expect((await content.getStudioPhotos()).map((photo) => photo.id)).toEqual(['s1', 's2', 's3'])
   })
 })
 

@@ -28,7 +28,7 @@ function placeholderPhoto(
 
 /**
  * Fixture Photos. Real photos are sourced separately. Placed like the homepage
- * expects: three in the hero, two section breaks, one beside "Let's talk".
+ * expects: six in the hero mosaic, two section breaks, one beside "Let's talk".
  */
 export const fixturePhotos = {
   cityAtDusk: placeholderPhoto('photo-city-at-dusk', 'atmosphere', 'Manhattan street at dusk, seen from above', {
@@ -52,6 +52,18 @@ export const fixturePhotos = {
   }),
   studioWorkshop: placeholderPhoto('photo-studio-workshop', 'studio', 'Agents running a workshop around a long table', {
     placement: 'letsTalk',
+  }),
+  rooftop: placeholderPhoto('photo-rooftop', 'atmosphere', 'Friends on a rooftop with the skyline behind', {
+    placement: 'hero',
+    placementOrder: 4,
+  }),
+  studioDesk: placeholderPhoto('photo-studio-desk', 'studio', 'Two Agents reviewing work at a desk', {
+    placement: 'hero',
+    placementOrder: 5,
+  }),
+  dancers: placeholderPhoto('photo-dancers', 'atmosphere', 'A crowd dancing in front of a DJ', {
+    placement: 'hero',
+    placementOrder: 6,
   }),
   neonSign: placeholderPhoto('photo-neon-sign', 'atmosphere', 'Red neon sign reflected in a wet window', {
     placement: 'sectionBreak',

@@ -1,26 +1,22 @@
 ---
+import Section from '../../components/Section.astro'
 import StaggeredText from '../../components/StaggeredText.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 
 // Success state for the contact form: Netlify redirects here after a submission.
 ---
 
-<BaseLayout
-  title="Message sent"
-  description="Thanks for getting in touch with Agent A."
-  noindex
->
-  <h1 class="font-brand mb-10 text-5xl tracking-tight md:text-8xl">
-    <StaggeredText text="Thank you." />{' '}
-    <span class="text-red"><StaggeredText text="Message sent." start={2} /></span>
-  </h1>
-  <p class="mb-8 max-w-2xl text-xl">
-    We've got your message and will get back to you soon. There's no need to
-    send it again.
-  </p>
-  <p>
-    <a class="decoration-red hover:decoration-4 text-xl underline underline-offset-4" href="/">
-      Back to home
-    </a>
-  </p>
+<BaseLayout title="Message sent" description="Thanks for getting in touch with Agent A." noindex>
+  <Section first>
+    <h1 class="text-display">
+      <StaggeredText text="Thank you." />{' '}
+      <span class="text-accent"><StaggeredText text="Message sent." start={2} /></span>
+    </h1>
+    <p class="text-lead text-subtle mt-12 max-w-3xl">
+      We've got your message and will get back to you soon. There's no need to send it again.
+    </p>
+    <p class="mt-12">
+      <a class="link-underline text-xl" href="/">Back to home →</a>
+    </p>
+  </Section>
 </BaseLayout>
