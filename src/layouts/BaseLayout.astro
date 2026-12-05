@@ -1,0 +1,58 @@
+---
+import '../styles/global.css'
+import Analytics from '../components/Analytics.astro'
+import Footer from '../components/Footer.astro'
+import Nav from '../components/Nav.astro'
+import Seo, { type Props as SeoProps } from '../components/Seo.astro'
+
+/**
+ * Every page renders inside this layout. SEO props are required per page.
+ * - theme: the colour of the page's first band, so the nav sits on it. "paper" by default.
+ */
+export type Props = SeoProps & { theme?: 'paper' | 'stone' | 'ink' | 'red' }
+
+const { theme = 'paper', ...seo } = Astro.props
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#d22630" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link
+      rel="preload"
+      href="/fonts/n27-regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/univers-55-roman.woff"
+      as="font"
+      type="font/woff"
+      crossorigin
+    />
+    <Seo {...seo} />
+    <Analytics />
+  </head>
+  <body class="flex min-h-screen flex-col">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:px-4 focus:py-2 focus:text-ink"
+    >
+      Skip to content
+    </a>
+    <Nav theme={theme} />
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import '../scripts/motion'
+    </script>
+  </body>
+</html>

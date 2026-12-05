@@ -1,0 +1,101 @@
+---
+/**
+ * The main nav. It sits on the page's first colour band (theme), so its colours
+ * follow that band. It's sticky: it hides while you scroll down and comes back as
+ * soon as you scroll up (src/scripts/nav.ts sets data-nav-state).
+ */
+import { NAV_LINKS } from '../site'
+
+interface Props {
+  theme: 'paper' | 'stone' | 'ink' | 'red'
+}
+
+const { theme } = Astro.props
+const current = Astro.url.pathname.replace(/\/$/, '') || '/'
+const isCurrent = (href: string) => current === href || current.startsWith(`${href}/`)
+---
+
+<header data-site-header data-theme={theme} data-nav-state="top" class="site-header sticky top-0 z-40">
+  <nav aria-label="Main" class="container-site font-brand flex h-20 items-center justify-between md:h-24">
+    <a href="/" class="shrink-0">
+      <img src="/images/agent-a-logo-red.png" alt="Agent A home" width="701" height="305" class="h-8 w-auto md:h-10" />
+    </a>
+
+    <ul class="hidden gap-10 text-lg sm:flex">
+      {NAV_LINKS.map(({ href, label }) => (
+        <li>
+          <a
+            href={href}
+            aria-current={isCurrent(href) ? 'page' : undefined}
+            class="link-underline aria-[current=page]:bg-[length:100%_2px]"
+          >
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <!-- Mobile menu: a native disclosure, so it works without JavaScript. -->
+    <details class="group relative sm:hidden">
+      <summary class="flex cursor-pointer list-none items-center p-2 [&::-webkit-details-marker]:hidden">
+        <span class="sr-only">Menu</span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          class="h-6 w-6 group-open:hidden"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M3 6h18M3 12h18M3 18h18"></path>
+        </svg>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          class="hidden h-6 w-6 group-open:block"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </summary>
+      <ul class="bg-theme border-line absolute right-0 z-10 mt-2 w-56 border py-3 text-xl shadow-lg">
+        {NAV_LINKS.map(({ href, label }) => (
+          <li>
+            <a
+              href={href}
+              aria-current={isCurrent(href) ? 'page' : undefined}
+              class="aria-[current=page]:border-accent block border-l-4 border-transparent px-5 py-2 hover:border-current"
+            >
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  </nav>
+</header>
+
+<script>
+  import '../scripts/nav'
+</script>
+
+<style>
+  .site-header[data-nav-state='hidden'] {
+    translate: 0 -100%;
+  }
+
+  .site-header[data-nav-state='shown'] {
+    box-shadow: 0 1px 0 var(--theme-line);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .site-header {
+      /* Longhands: Tailwind scans this file, and the shorthand's name is also a utility class. */
+      transition-property: translate;
+      transition-duration: 350ms;
+      transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+  }
+</style>

@@ -1,0 +1,31 @@
+---
+import { srcset, type Image } from '../lib/content'
+
+/**
+ * One content image (headshot, logo, Case Study image) with its responsive
+ * srcset. Lazy unless `eager` (above-the-fold images such as a hero).
+ */
+export interface Props {
+  image: Image
+  /** The `sizes` attribute: how wide the image renders at each breakpoint. */
+  sizes: string
+  /** Load immediately with high fetch priority. */
+  eager?: boolean
+  class?: string
+}
+
+const { image, sizes, eager = false, class: className } = Astro.props
+---
+
+<img
+  src={image.url}
+  srcset={srcset(image)}
+  sizes={sizes}
+  alt={image.alt}
+  width={image.width}
+  height={image.height}
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : undefined}
+  decoding="async"
+  class={className}
+/>

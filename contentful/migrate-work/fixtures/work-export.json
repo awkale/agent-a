@@ -1,0 +1,106 @@
+{
+  "_comment": "Made-up sample in the shape of `contentful space export` output, for tests and for trying the dry run without credentials. Not real content.",
+  "locales": [{ "code": "en-US", "default": true }],
+  "contentTypes": [],
+  "entries": [
+    {
+      "sys": {
+        "id": "4kWorkCaptain1",
+        "type": "Entry",
+        "publishedVersion": 5,
+        "contentType": { "sys": { "type": "Link", "linkType": "ContentType", "id": "work" } }
+      },
+      "fields": {
+        "clientName": { "en-US": "Captain Morgan" },
+        "description": { "en-US": "A new rum platform built from consumer insight." },
+        "category": { "en-US": "Innovation" },
+        "order": { "en-US": 1 },
+        "examples": {
+          "en-US": [
+            { "sys": { "type": "Link", "linkType": "Asset", "id": "assetCaptainHero" } },
+            { "sys": { "type": "Link", "linkType": "Asset", "id": "assetCaptainFilm" } }
+          ]
+        }
+      }
+    },
+    {
+      "sys": {
+        "id": "4kWorkCaptain2",
+        "type": "Entry",
+        "publishedVersion": 3,
+        "contentType": { "sys": { "type": "Link", "linkType": "ContentType", "id": "work" } }
+      },
+      "fields": {
+        "clientName": { "en-US": "captain morgan " },
+        "description": { "en-US": "Limited-edition packaging for the holidays." },
+        "category": { "en-US": "Packaging" },
+        "order": { "en-US": 2 }
+      }
+    },
+    {
+      "sys": {
+        "id": "4kWorkJohnnie",
+        "type": "Entry",
+        "publishedVersion": 7,
+        "contentType": { "sys": { "type": "Link", "linkType": "ContentType", "id": "work" } }
+      },
+      "fields": {
+        "clientName": { "en-US": "Johnnie Walker" },
+        "description": { "en-US": "Keep walking, reframed for a new generation." },
+        "category": { "en-US": { "sys": { "type": "Link", "linkType": "Entry", "id": "categoryBrandStrategy" } } },
+        "order": { "en-US": 3 },
+        "examples": {
+          "en-US": [{ "sys": { "type": "Link", "linkType": "Asset", "id": "assetJohnnieBoard" } }]
+        }
+      }
+    },
+    {
+      "sys": {
+        "id": "4kWorkStarboard",
+        "type": "Entry",
+        "publishedVersion": 2,
+        "contentType": { "sys": { "type": "Link", "linkType": "ContentType", "id": "work" } }
+      },
+      "fields": {
+        "clientName": { "en-US": "Starboard" },
+        "description": { "en-US": "Duty-free retail at sea." },
+        "order": { "en-US": 4 }
+      }
+    },
+    {
+      "sys": {
+        "id": "4kWorkDraft",
+        "type": "Entry",
+        "contentType": { "sys": { "type": "Link", "linkType": "ContentType", "id": "work" } }
+      },
+      "fields": {
+        "clientName": { "en-US": "Unpublished Brand" },
+        "description": { "en-US": "Never went live." },
+        "order": { "en-US": 5 }
+      }
+    },
+    {
+      "sys": {
+        "id": "categoryBrandStrategy",
+        "type": "Entry",
+        "publishedVersion": 1,
+        "contentType": { "sys": { "type": "Link", "linkType": "ContentType", "id": "category" } }
+      },
+      "fields": { "category": { "en-US": "Brand Strategy" } }
+    },
+    {
+      "sys": {
+        "id": "agentOne",
+        "type": "Entry",
+        "publishedVersion": 1,
+        "contentType": { "sys": { "type": "Link", "linkType": "ContentType", "id": "agents" } }
+      },
+      "fields": { "name": { "en-US": "An Agent" } }
+    }
+  ],
+  "assets": [
+    { "sys": { "id": "assetCaptainHero", "type": "Asset", "publishedVersion": 1 }, "fields": {} },
+    { "sys": { "id": "assetCaptainFilm", "type": "Asset", "publishedVersion": 1 }, "fields": {} },
+    { "sys": { "id": "assetJohnnieBoard", "type": "Asset", "publishedVersion": 1 }, "fields": {} }
+  ]
+}

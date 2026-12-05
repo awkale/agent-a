@@ -1,0 +1,50 @@
+#!/bin/sh
+#
+# Pre-commit: formatting and lint must be clean before anything lands.
+#
+# CHECKS, never fixes. Two reasons it is not `oxfmt` followed by `git add`:
+#
+#   1. Rewriting files mid-commit means the commit contains something other than
+#      what was reviewed and staged, which is the wrong surprise to hand someone.
+#   2. oxfmt can need a second pass to converge on some files, so an
+#      auto-fixing hook could stage a state that still fails its own check.
+#
+# Whole repo rather than staged files only: both tools finish in well under a
+# second here, and staged-only checking hides a file that a previous commit left
+# unformatted.
+#
+# .astro files are not formatted (oxfmt has no Astro support yet); oxlint
+# still lints their frontmatter scripts.
+#
+# Installed by `bun install` via package.json's `prepare` script, which sets
+# core.hooksPath to this directory. To run one commit without it: --no-verify.
+
+set -e
+
+echo "pre-commit: oxfmt --check"
+if ! bun run --silent format:check >/dev/null 2>&1; then
+  echo
+  echo "  Formatting is not clean. Fix it with:"
+  echo
+  echo "      bun run format"
+  echo
+  echo "  Then stage the result and commit again. Run it twice if the first pass"
+  echo "  reports work remaining — see the note above about idempotence."
+  echo
+  bun run --silent format:check 2>&1 | grep -vE '^\$' || true
+  exit 1
+fi
+
+echo "pre-commit: oxlint"
+if ! bun run --silent lint >/dev/null 2>&1; then
+  echo
+  echo "  Lint failed. The findings:"
+  echo
+  bun run --silent lint 2>&1 | grep -vE '^\$' || true
+  echo
+  echo "  Auto-fixable subset: bun run lint:fix"
+  echo
+  exit 1
+fi
+
+echo "pre-commit: clean"

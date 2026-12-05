@@ -1,28 +1,223 @@
-@import "./fonts.css";
-@import "tailwindcss/base";
-@import "tailwindcss/components";
-@import "tailwindcss/utilities";
+@import 'tailwindcss';
 
-html, body {
-  height: 100vh;
-  color: #f8f9fa;
+/* Tests mention class-like words (e.g. "transition") that must not become CSS. */
+@source not '../../tests';
+
+/* Self-hosted brand fonts (files in public/fonts, preloaded in BaseLayout). */
+@font-face {
+  font-family: 'N27';
+  src: url('/fonts/n27-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
-body {
-  background-color: #212529;
+@font-face {
+  font-family: 'Univers';
+  src: url('/fonts/univers-55-roman.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
 
+@theme {
+  /* Brand red: large display text on ink and stone (>= 24px); any size on paper (4.8:1). */
+  --color-red: #d22630;
+  /* Ink is dark enough that brand red on it passes AA for large text (3:1). */
+  --color-ink: #16181b;
+  /* Warm off-white, the default page colour (after SYPartners' warm gray). */
+  --color-paper: #f7f6f2;
+  /* A light warm band colour, for variety between paper sections. */
+  --color-stone: #e7e4dc;
+  /* Secondary text on paper and stone. */
+  --color-muted: #55585c;
+  --color-cool-gray-1: #d9d9d6;
+  --color-cool-gray-6: #a7a8aa;
+  --color-cool-gray-11: #53565a;
 
-p::selection {
-  background: theme('colors.red');
+  --font-sans: 'Univers', ui-sans-serif, system-ui, sans-serif;
+  --font-brand: 'N27', 'Univers', ui-sans-serif, sans-serif;
 }
 
-header,
-main,
-footer {
-  position: relative;
+/*
+ * Colour bands. Every band (and the footer) sets data-theme, and the theme
+ * utilities below (bg-theme, text-fg, text-subtle, text-accent, border-line)
+ * follow it, so components work on any band.
+ */
+@theme inline {
+  --color-theme: var(--theme-bg);
+  --color-fg: var(--theme-fg);
+  --color-subtle: var(--theme-subtle);
+  --color-accent: var(--theme-accent);
+  --color-line: var(--theme-line);
 }
 
-main {
-  min-height: 600px;
+@layer base {
+  :root,
+  [data-theme='paper'] {
+    --theme-bg: var(--color-paper);
+    --theme-fg: var(--color-ink);
+    --theme-subtle: var(--color-muted);
+    --theme-accent: var(--color-red);
+    --theme-line: rgb(22 24 27 / 0.18);
+  }
+
+  [data-theme='stone'] {
+    --theme-bg: var(--color-stone);
+    --theme-fg: var(--color-ink);
+    --theme-subtle: var(--color-muted);
+    --theme-accent: var(--color-red);
+    --theme-line: rgb(22 24 27 / 0.2);
+  }
+
+  [data-theme='ink'] {
+    --theme-bg: var(--color-ink);
+    --theme-fg: var(--color-paper);
+    --theme-subtle: var(--color-cool-gray-6);
+    --theme-accent: var(--color-red);
+    --theme-line: rgb(247 246 242 / 0.2);
+  }
+
+  [data-theme='red'] {
+    --theme-bg: var(--color-red);
+    --theme-fg: var(--color-paper);
+    --theme-subtle: var(--color-paper);
+    --theme-accent: var(--color-paper);
+    --theme-line: rgb(247 246 242 / 0.35);
+  }
+
+  [data-theme] {
+    background-color: var(--theme-bg);
+    color: var(--theme-fg);
+  }
+
+  html {
+    @apply bg-paper font-sans text-ink antialiased;
+    font-size: 100%;
+  }
+
+  body {
+    font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+    line-height: 1.5;
+  }
+
+  ::selection {
+    @apply bg-red text-paper;
+  }
+
+  /* Always-visible focus. The outline takes the text colour, so it contrasts on every band. */
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+/* Layout and type scale: generous, fluid spacing (after SYPartners' who-we-are page). */
+@utility container-site {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 0.5rem + 3.5vw, 4rem);
+}
+
+/* Vertical space inside a band. */
+@utility py-section {
+  padding-block: clamp(6rem, 3.5rem + 7vw, 11rem);
+}
+
+@utility pb-section {
+  padding-bottom: clamp(6rem, 3.5rem + 7vw, 11rem);
+}
+
+/* Space above a page's first heading, under the nav. */
+@utility pt-page {
+  padding-top: clamp(9rem, 6rem + 8vw, 14rem);
+}
+
+@utility text-display {
+  font-family: var(--font-brand);
+  font-size: clamp(3.25rem, 1.5rem + 7vw, 9rem);
+  line-height: 0.92;
+  letter-spacing: -0.025em;
+}
+
+@utility text-headline {
+  font-family: var(--font-brand);
+  font-size: clamp(2.25rem, 1.4rem + 3.4vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+@utility text-title {
+  font-family: var(--font-brand);
+  font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+@utility text-lead {
+  font-size: clamp(1.5rem, 1.05rem + 1.7vw, 2.75rem);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+}
+
+@utility text-eyebrow {
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/*
+ * Motion. CSS animations and transitions are all inside a
+ * prefers-reduced-motion: no-preference query, so with reduced motion turned on
+ * nothing animates. Scroll motion (reveals, parallax, scrubbed text, smooth
+ * scrolling, colour on scroll) is src/scripts/motion.ts, which also does nothing
+ * under reduced motion, and leaves all content visible if it never runs.
+ *
+ * - [data-stagger-item]: entrance for large headlines (the Values, page h1s).
+ *   Set --i on each item (0, 1, 2...) to stagger them. See StaggeredText.astro.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.4em);
+    }
+  }
+
+  [data-stagger-item] {
+    display: inline-block;
+    animation: rise-in 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 110ms);
+  }
+
+  li[data-stagger-item] {
+    display: list-item;
+  }
+
+  /* Photos turn from black-and-white to colour, and ease in slightly, on hover. */
+  .photo-frame img {
+    transition:
+      filter 700ms ease,
+      scale 1200ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .link-underline {
+    transition: background-size 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+}
+
+/* An underline that draws in on hover (falls back to a plain underline change without motion). */
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 2px;
+  padding-bottom: 2px;
+}
+
+.link-underline:hover,
+.link-underline:focus-visible {
+  background-size: 100% 2px;
 }

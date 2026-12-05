@@ -1,0 +1,68 @@
+---
+import CaseStudyMedia from '../../components/CaseStudyMedia.astro'
+import LetsTalk from '../../components/LetsTalk.astro'
+import Section from '../../components/Section.astro'
+import StaggeredText from '../../components/StaggeredText.astro'
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import { getCaseStudies } from '../../lib/content'
+
+const caseStudies = await getCaseStudies()
+
+// Cards without an image get a coloured panel with the Client's name, alternating colours.
+const PANELS = ['bg-red text-paper', 'bg-stone text-ink', 'bg-paper text-ink'] as const
+---
+
+<BaseLayout
+  theme="ink"
+  title="Work"
+  description="Missions accomplished: Case Studies from Agent A's brand strategy, innovation and creative work."
+>
+  <Section theme="ink" first aria-labelledby="work-heading">
+    <h1 id="work-heading" class="text-display">
+      <StaggeredText text="Missions Accomplished" />
+    </h1>
+    <p class="text-lead text-subtle mt-12 max-w-4xl md:mt-16">
+      Brand strategy, innovation and creative work for some of the world’s leading brands.
+    </p>
+
+    {caseStudies.length === 0 ? (
+      <p class="text-lead mt-24">New Case Studies are on their way.</p>
+    ) : (
+      <div class="mt-24 grid gap-x-12 gap-y-24 md:mt-36 md:grid-cols-2 lg:gap-x-20">
+        {caseStudies.map((caseStudy, i) => (
+          <article data-reveal class:list={['group relative flex flex-col', i % 2 === 1 && 'md:mt-48']}>
+            <CaseStudyMedia
+              media={caseStudy.heroMedia}
+              still
+              sizes="(min-width: 768px) 45vw, 100vw"
+              class="mb-8 aspect-[4/3] w-full object-cover grayscale motion-safe:transition-[filter] motion-safe:duration-700 group-hover:grayscale-0"
+            >
+              <div
+                slot="fallback"
+                aria-hidden="true"
+                class:list={['mb-8 flex aspect-[4/3] items-end p-8', PANELS[i % PANELS.length]]}
+              >
+                <span class="text-headline">{caseStudy.client.name}</span>
+              </div>
+            </CaseStudyMedia>
+            <p class="text-eyebrow text-subtle">{caseStudy.client.name}</p>
+            <h2 class="text-title mt-3">
+              <a href={`/work/${caseStudy.slug}/`} class="link-underline after:absolute after:inset-0">
+                {caseStudy.title}
+              </a>
+            </h2>
+            {caseStudy.capabilities.length > 0 && (
+              <ul data-capabilities class="mt-5 flex flex-wrap gap-2 text-sm">
+                {caseStudy.capabilities.map((capability) => (
+                  <li class="border-line rounded-full border px-3 py-1">{capability}</li>
+                ))}
+              </ul>
+            )}
+          </article>
+        ))}
+      </div>
+    )}
+  </Section>
+
+  <LetsTalk theme="paper" />
+</BaseLayout>

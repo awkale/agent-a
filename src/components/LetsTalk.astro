@@ -1,0 +1,25 @@
+---
+/**
+ * The "Let's talk" band that closes a page: a large call to action to the
+ * contact page. The homepage has its own version with a Photo.
+ *
+ * - theme: the band colour, "ink" by default. Use a different one when the band
+ *   above is ink.
+ */
+import Section from './Section.astro'
+
+interface Props {
+  theme?: 'paper' | 'stone' | 'ink'
+}
+
+const { theme = 'ink' } = Astro.props
+---
+
+<Section theme={theme} data-lets-talk>
+  <div data-reveal>
+    <p class="text-lead text-subtle max-w-2xl">Have a brand that needs to matter more?</p>
+    <p class="mt-8">
+      <a href="/contact" class="text-display text-accent link-underline inline-block">Let’s talk</a>
+    </p>
+  </div>
+</Section>
