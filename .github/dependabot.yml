@@ -1,0 +1,23 @@
+# Dependency updates for the Astro site (bun) and the CI workflow (GitHub Actions).
+# Minor and patch updates are grouped into one weekly pull request per ecosystem;
+# major updates (e.g. a new Astro major) come as their own pull requests so they
+# can be checked on their own deploy preview.
+version: 2
+updates:
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      dependencies:
+        patterns: ['*']
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
