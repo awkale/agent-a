@@ -4,7 +4,8 @@ import ContentImage from './ContentImage.astro'
 
 /**
  * A Case Study's image or video. Images are responsive (srcset/sizes) and lazy
- * unless `eager` (the hero). Videos play inline with native controls.
+ * unless `eager` (the hero). Videos play inline with native controls, and show
+ * their frame at 0.1s as the poster (the #t media fragment) until played.
  *
  * With `still` (for cards), only an image is shown: when the media is a video
  * or missing, the `fallback` slot renders instead (or nothing).
@@ -21,6 +22,10 @@ export interface Props {
 }
 
 const { media, sizes, eager = false, still = false, class: className } = Astro.props
+
+// Start the video at 0.1s, so browsers load and show that frame instead of a blank box.
+// (0.1s rather than 0: many videos open on a black frame.)
+const POSTER_TIME = 0.1
 ---
 
 {media?.kind === 'image' ? (
@@ -38,7 +43,7 @@ const { media, sizes, eager = false, still = false, class: className } = Astro.p
     aria-label={media.title}
     class:list={['w-full', className]}
   >
-    <source src={media.url} type={media.mimeType} />
+    <source src={`${media.url}#t=${POSTER_TIME}`} type={media.mimeType} />
     <a href={media.url}>Watch {media.title}</a>
   </video>
 ) : (

@@ -106,8 +106,13 @@ describe('/work/<slug>', () => {
       expect(video.attr('controls')).toBeDefined()
       expect(video.attr('playsinline')).toBeDefined()
       expect(video.attr('aria-label')).toBe('Northwind Reserve launch film')
-      expect(video.find('source').attr('src')).toBe('https://videos.ctfassets.net/fixture/northwind-launch-film.mp4')
+      // The #t fragment makes browsers (iOS Safari included) show an early frame as the poster.
+      expect(video.find('source').attr('src')).toBe(
+        'https://videos.ctfassets.net/fixture/northwind-launch-film.mp4#t=0.1'
+      )
       expect(video.find('source').attr('type')).toBe('video/mp4')
+      // The fallback link for browsers that can't play it goes to the plain file.
+      expect(video.find('a').attr('href')).toBe('https://videos.ctfassets.net/fixture/northwind-launch-film.mp4')
     })
 
     it('uses the hero image as the Open Graph and Twitter image', () => {
