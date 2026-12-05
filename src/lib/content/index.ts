@@ -3,7 +3,8 @@
  *
  * The source is chosen at build time by CONTENT_SOURCE:
  *   - "fixtures": local fixture content (tests, builds without credentials)
- *   - unset:      Contentful, using CONTENTFUL_SPACE_ID and CONTENTFUL_ACCESS_TOKEN
+ *   - unset:      Contentful, using CONTENTFUL_SPACE_ID and CONTENTFUL_ACCESS_TOKEN (published content).
+ *                 In local dev (`astro dev`), CONTENTFUL_PREVIEW_TOKEN, if set, shows drafts too.
  */
 import type {
   Agent,
@@ -50,10 +51,7 @@ function contentSource(): Promise<ContentSource> {
     env('CONTENT_SOURCE') === 'fixtures'
       ? import('./fixtures').then((m) => m.fixtureSource)
       : import('./contentful').then((m) =>
-          m.createContentfulSource({
-            spaceId: env('CONTENTFUL_SPACE_ID'),
-            accessToken: env('CONTENTFUL_ACCESS_TOKEN'),
-          })
+          m.createContentfulSource(m.contentfulSettings(env, { dev: import.meta.env.DEV }))
         )
   return source
 }

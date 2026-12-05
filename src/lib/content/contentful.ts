@@ -124,20 +124,39 @@ function byOrder(a: { fields: { order?: number } }, b: { fields: { order?: numbe
   return (a.fields.order ?? Number.MAX_SAFE_INTEGER) - (b.fields.order ?? Number.MAX_SAFE_INTEGER)
 }
 
-export function createContentfulSource(env: {
+export interface ContentfulSettings {
   spaceId: string | undefined
+  /** Content Delivery API token: published content. */
   accessToken: string | undefined
-}): ContentSource {
+  /** Content Preview API token: drafts too. When set, the source reads from the Preview API. */
+  previewToken?: string | undefined
+}
+
+/**
+ * The Contentful settings from environment variables. The preview token is used only in local dev
+ * (`astro dev`), so drafts show while editing but a build never publishes them, even if the token is set.
+ */
+export function contentfulSettings(
+  read: (name: string) => string | undefined,
+  mode: { dev: boolean }
+): ContentfulSettings {
+  const settings = { spaceId: read('CONTENTFUL_SPACE_ID'), accessToken: read('CONTENTFUL_ACCESS_TOKEN') }
+  const previewToken = mode.dev ? read('CONTENTFUL_PREVIEW_TOKEN') : undefined
+  return previewToken ? { ...settings, previewToken } : settings
+}
+
+export function createContentfulSource(env: ContentfulSettings): ContentSource {
   if (!env.spaceId || !env.accessToken) {
     throw new Error(
       'Contentful credentials missing: set CONTENTFUL_SPACE_ID and CONTENTFUL_ACCESS_TOKEN, ' +
         'or set CONTENT_SOURCE=fixtures to build from fixture content.'
     )
   }
-  const client = createClient({
-    space: env.spaceId,
-    accessToken: env.accessToken,
-  }).withoutUnresolvableLinks
+  const client = createClient(
+    env.previewToken
+      ? { space: env.spaceId, accessToken: env.previewToken, host: 'preview.contentful.com' }
+      : { space: env.spaceId, accessToken: env.accessToken }
+  ).withoutUnresolvableLinks
 
   return {
     async getAgents() {
