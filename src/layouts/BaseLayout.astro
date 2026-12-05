@@ -5,8 +5,13 @@ import Footer from '../components/Footer.astro'
 import Nav from '../components/Nav.astro'
 import Seo, { type Props as SeoProps } from '../components/Seo.astro'
 
-/** Every page renders inside this layout. SEO props are required per page. */
-export type Props = SeoProps
+/**
+ * Every page renders inside this layout. SEO props are required per page.
+ * - theme: the colour of the page's first band, so the nav sits on it. "paper" by default.
+ */
+export type Props = SeoProps & { theme?: 'paper' | 'stone' | 'ink' | 'red' }
+
+const { theme = 'paper', ...seo } = Astro.props
 ---
 
 <!doctype html>
@@ -31,20 +36,23 @@ export type Props = SeoProps
       type="font/woff"
       crossorigin
     />
-    <Seo {...Astro.props} />
+    <Seo {...seo} />
     <Analytics />
   </head>
   <body class="flex min-h-screen flex-col">
     <a
       href="#main"
-      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:bg-paper focus:px-4 focus:py-2 focus:text-ink"
+      class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:px-4 focus:py-2 focus:text-ink"
     >
       Skip to content
     </a>
-    <Nav />
-    <main id="main" class="mx-auto w-full max-w-6xl flex-1 px-4 py-12 md:py-20">
+    <Nav theme={theme} />
+    <main id="main" class="flex-1">
       <slot />
     </main>
     <Footer />
+    <script>
+      import '../scripts/motion'
+    </script>
   </body>
 </html>

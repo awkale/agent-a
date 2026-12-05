@@ -33,14 +33,22 @@ async function renderHomeWith(testimonialCount: number) {
 describe('homepage Testimonials rule', () => {
   it.each([0, 2])('with %i published Testimonials, leaves the section out entirely', async (count) => {
     const home = await renderHomeWith(count)
-    expect(home.sections).toEqual(['hero', 'pillars', 'featured-case-studies', 'logo-wall', 'agents', 'lets-talk'])
+    expect(home.sections).toEqual([
+      'hero',
+      'statement',
+      'pillars',
+      'featured-case-studies',
+      'logo-wall',
+      'agents',
+      'lets-talk',
+    ])
     expect(home.html).not.toMatch(/testimonials-heading|In their words/)
     for (const t of fixtureTestimonials.slice(0, count)) expect(home.html).not.toContain(t.personName)
   })
 
   it('with 3 published Testimonials, shows all of them between the logo wall and the Agents teaser', async () => {
     const home = await renderHomeWith(3)
-    expect(home.sections.slice(3, 6)).toEqual(['logo-wall', 'testimonials', 'agents'])
+    expect(home.sections.slice(4, 7)).toEqual(['logo-wall', 'testimonials', 'agents'])
     expect(home.quotes).toBe(3)
   })
 })

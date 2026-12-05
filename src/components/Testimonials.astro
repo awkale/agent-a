@@ -7,6 +7,7 @@
  * related Case Study when one is set.
  */
 import type { Testimonial } from '../lib/content'
+import Section from './Section.astro'
 
 interface Props {
   testimonials: Testimonial[]
@@ -16,27 +17,25 @@ const { testimonials } = Astro.props
 ---
 
 {testimonials.length > 0 && (
-  <section data-section="testimonials" aria-labelledby="testimonials-heading" class="mt-24 md:mt-40">
-    <h2 id="testimonials-heading" class="font-brand text-4xl tracking-tight md:text-6xl">
-      In their words
-    </h2>
-    <ul class="mt-12 grid gap-12 md:grid-cols-2 md:gap-16 xl:grid-cols-3">
+  <Section theme="stone" data-section="testimonials" aria-labelledby="testimonials-heading">
+    <div data-reveal class="grid gap-8 md:grid-cols-12">
+      <p class="text-eyebrow text-subtle md:col-span-3">Testimonials</p>
+      <h2 id="testimonials-heading" class="text-headline md:col-span-9">In their words</h2>
+    </div>
+    <ul class="mt-20 grid gap-16 md:mt-28 md:grid-cols-2 md:gap-x-16 xl:grid-cols-3">
       {testimonials.map((testimonial) => (
-        <li>
-          <figure class="border-red flex h-full flex-col border-t-8 pt-6">
-            <blockquote class="text-xl leading-snug md:text-2xl">
+        <li data-reveal>
+          <figure class="border-accent flex h-full flex-col border-t-4 pt-8">
+            <blockquote class="text-2xl leading-snug md:text-3xl">
               <p>“{testimonial.quote}”</p>
             </blockquote>
-            <figcaption class="mt-6">
-              <span class="font-brand block text-lg">{testimonial.personName}</span>
-              <span class="text-cool-gray-6 block">
+            <figcaption class="mt-8">
+              <span class="font-brand block text-xl">{testimonial.personName}</span>
+              <span class="text-subtle block">
                 {testimonial.personRole}, {testimonial.client.name}
               </span>
               {testimonial.caseStudy && (
-                <a
-                  href={`/work/${testimonial.caseStudy.slug}/`}
-                  class="mt-4 inline-block underline underline-offset-4 hover:no-underline"
-                >
+                <a href={`/work/${testimonial.caseStudy.slug}/`} class="link-underline mt-4 inline-block">
                   See the work: {testimonial.caseStudy.title}
                 </a>
               )}
@@ -45,5 +44,5 @@ const { testimonials } = Astro.props
         </li>
       ))}
     </ul>
-  </section>
+  </Section>
 )}

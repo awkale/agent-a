@@ -1,45 +1,50 @@
 ---
 import LetsTalk from '../components/LetsTalk.astro'
 import Photo from '../components/Photo.astro'
+import Section from '../components/Section.astro'
 import StaggeredText from '../components/StaggeredText.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import { getPillars, pillarLabel } from '../lib/content'
 
 const pillars = await getPillars()
+
+// Each Pillar is its own colour band, alternating, with its photo on alternating sides.
+const BANDS = ['stone', 'ink', 'paper'] as const
 ---
 
 <BaseLayout
   title="Approach"
   description="How Agent A works: global research, brand strategy, creative and innovation, one Pillar at a time."
 >
-  <h1 class="font-brand mb-12 text-5xl tracking-tight md:mb-24 md:text-8xl">
-    <StaggeredText text="Our approach" />
-  </h1>
+  <Section first aria-labelledby="approach-heading">
+    <h1 id="approach-heading" class="text-display">
+      <StaggeredText text="Our approach" />
+    </h1>
+    <p class="text-lead text-subtle mt-12 max-w-4xl md:mt-16">
+      Three moves, repeated with every brand we work with: find the truth, have the idea, and give it a purpose.
+    </p>
+  </Section>
 
-  <ol class="space-y-16 md:space-y-24">
-    {pillars.map((pillar) => (
-      <li data-reveal class="grid gap-4 md:grid-cols-[1fr_2fr] md:gap-12">
-        {pillar.headerPhoto && (
-          <Photo
-            photo={pillar.headerPhoto}
-            ratio="3:2"
-            sizes="(min-width: 1152px) 1120px, calc(100vw - 2rem)"
-            class="mb-4 md:col-span-2 md:mb-8"
-          />
-        )}
-        <div>
-          <span
-            data-pillar-number
-            class="font-brand text-red block text-5xl leading-none md:text-7xl"
-          >
-            {pillarLabel(pillar)}
-          </span>
-          <h2 class="font-brand mt-4 text-3xl md:text-5xl">{pillar.name}</h2>
+  <ol>
+    {pillars.map((pillar, i) => (
+      <Section as="li" theme={BANDS[i % BANDS.length]} data-pillar>
+        <div class="grid items-center gap-12 md:grid-cols-12 md:gap-16">
+          <div data-reveal class:list={['md:col-span-6', i % 2 === 1 && 'md:order-2 md:col-start-7']}>
+            <span data-pillar-number class="text-display text-accent block">
+              {pillarLabel(pillar)}
+            </span>
+            <h2 class="text-headline mt-8">{pillar.name}</h2>
+            <p class="text-lead text-subtle mt-8">{pillar.description}</p>
+          </div>
+          {pillar.headerPhoto && (
+            <div class:list={['md:col-span-5', i % 2 === 1 ? 'md:order-1 md:col-start-1' : 'md:col-start-8']}>
+              <Photo photo={pillar.headerPhoto} ratio="4:5" parallax={8} sizes="(min-width: 768px) 40vw, 100vw" />
+            </div>
+          )}
         </div>
-        <p class="text-2xl leading-relaxed md:text-3xl">{pillar.description}</p>
-      </li>
+      </Section>
     ))}
   </ol>
 
-  <LetsTalk />
+  <LetsTalk theme={BANDS[(pillars.length - 1) % BANDS.length] === 'ink' ? 'paper' : 'ink'} />
 </BaseLayout>

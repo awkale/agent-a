@@ -2,6 +2,7 @@
 import CaseStudyMedia from '../components/CaseStudyMedia.astro'
 import ContentImage from '../components/ContentImage.astro'
 import Photo from '../components/Photo.astro'
+import Section from '../components/Section.astro'
 import Testimonials from '../components/Testimonials.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import {
@@ -28,198 +29,205 @@ const [pillars, featuredCaseStudies, logoWallClients, testimonials, teaserAgents
 const VALUES = ['Truth', 'Ideas', 'Courage'] as const
 const [firstBreak, secondBreak] = photos.breaks
 
-// Layered hero grid: each Photo has its own place, ratio and treatment.
-const heroLayout = [
-  { ratio: '4:5', treatment: 'mono', class: 'col-span-4 col-start-1 row-start-1' },
-  { ratio: '1:1', treatment: 'duotone', class: 'relative z-10 col-span-3 col-start-4 row-start-1 mt-24 md:mt-32' },
-  { ratio: '3:2', treatment: 'mono', class: 'col-span-4 col-start-2 row-start-2 -mt-12 md:-mt-20' },
+// The photo mosaic under the hero. On phones: one row to swipe through, so it stays
+// short. From md up: a staggered grid where each Photo has its own column, ratio,
+// offset and drift speed, so the tiles move at different speeds as the page scrolls.
+const mosaic = [
+  { ratio: '4:5', drift: -8, class: 'md:col-span-4 md:col-start-1' },
+  { ratio: '1:1', drift: -22, class: 'md:col-span-3 md:col-start-6 md:mt-40' },
+  { ratio: '3:2', drift: -4, class: 'md:col-span-4 md:col-start-9 md:mt-12' },
+  { ratio: '1:1', drift: -16, class: 'md:col-span-3 md:col-start-2 md:mt-8' },
+  { ratio: '4:5', drift: -6, class: 'md:col-span-3 md:col-start-6 md:mt-24' },
+  { ratio: '3:2', drift: -18, class: 'md:col-span-4 md:col-start-9 md:mt-48' },
 ] as const
 ---
 
 <BaseLayout title={SITE_NAME}>
-  <section data-section="hero" aria-labelledby="hero-heading" class="grid gap-12 lg:grid-cols-2 lg:gap-16">
-    <div>
-      <ul data-values class="font-brand text-red text-7xl leading-none tracking-tight uppercase sm:text-8xl xl:text-9xl">
-        {VALUES.map((value, i) => <li data-stagger-item style={`--i: ${i}`}>{value}</li>)}
-      </ul>
-      <h1 id="hero-heading" class="mt-10 text-2xl leading-snug md:text-3xl">
-        Agent A is a Brooklyn-based brand and innovation studio.
-      </h1>
-      <p class="text-cool-gray-1 mt-6 text-lg leading-relaxed md:text-xl">
-        We’re multicultural moderators, researchers, brand strategists,
-        creatives and designers working with some of the world’s leading
-        brands. We merge consumer and cultural insights with imagination,
-        curiosity and a healthy obsession with facts to unlock growth.
-      </p>
-    </div>
+  <Section first data-section="hero" aria-labelledby="hero-heading">
+    <ul data-values class="text-display text-accent uppercase">
+      {VALUES.map((value, i) => <li data-stagger-item style={`--i: ${i}`}>{value}</li>)}
+    </ul>
+    <h1 id="hero-heading" class="text-lead mt-12 max-w-4xl md:mt-16">
+      Agent A is a Brooklyn-based brand and innovation studio.
+    </h1>
+
     {photos.hero.length > 0 && (
-      <div class="grid grid-cols-6 self-start">
+      <div
+        data-mosaic
+        role="region"
+        aria-label="Photos"
+        tabindex="0"
+        class="-mx-[clamp(1.25rem,0.5rem+3.5vw,4rem)] mt-16 flex scroll-px-[clamp(1.25rem,0.5rem+3.5vw,4rem)] snap-x snap-mandatory items-start gap-3 overflow-x-auto px-[clamp(1.25rem,0.5rem+3.5vw,4rem)] pb-2 [scrollbar-width:none] md:mx-0 md:mt-36 md:grid md:grid-cols-12 md:gap-x-8 md:gap-y-6 md:overflow-visible md:px-0 md:pb-0"
+      >
         {photos.hero.map((photo, i) => (
-          <Photo
-            photo={photo}
-            ratio={heroLayout[i]!.ratio}
-            treatment={heroLayout[i]!.treatment}
-            priority={i === 0}
-            sizes="(min-width: 1024px) 380px, 66vw"
-            class={heroLayout[i]!.class}
-          />
+          <div
+            data-drift={mosaic[i]!.drift}
+            class:list={['w-[42vw] shrink-0 snap-start md:w-auto', mosaic[i]!.class]}
+          >
+            <Photo
+              photo={photo}
+              ratio={mosaic[i]!.ratio}
+              priority={i === 0}
+              sizes="(min-width: 768px) 33vw, 42vw"
+            />
+          </div>
         ))}
       </div>
     )}
-  </section>
+  </Section>
 
-  <section data-section="pillars" data-reveal aria-labelledby="pillars-heading" class="mt-24 md:mt-40">
-    <h2 id="pillars-heading" class="font-brand text-4xl tracking-tight md:text-6xl">
-      How we operate
-    </h2>
-    <ol class="mt-12 grid gap-12 md:grid-cols-2 md:gap-16 xl:grid-cols-4">
+  <Section theme="ink" data-section="statement" aria-label="What we do">
+    <p data-scrub-text class="text-headline max-w-6xl">
+      We’re multicultural moderators, researchers, brand strategists, creatives and designers working with some of
+      the world’s leading brands. We merge consumer and cultural insights with imagination, curiosity and a healthy
+      obsession with facts to unlock growth.
+    </p>
+  </Section>
+
+  <Section data-section="pillars" aria-labelledby="pillars-heading">
+    <div data-reveal class="grid gap-8 md:grid-cols-12">
+      <p class="text-eyebrow text-subtle md:col-span-3">Our approach</p>
+      <h2 id="pillars-heading" class="text-headline md:col-span-9">How we operate</h2>
+    </div>
+    <ol class="mt-20 grid gap-16 md:mt-28 md:grid-cols-3 md:gap-12">
       {pillars.map((pillar) => (
-        <li class="border-cool-gray-11 border-t pt-6">
-          <span data-pillar-number class="font-brand text-red block text-5xl leading-none">
+        <li data-reveal class="border-line border-t pt-8">
+          <span data-pillar-number class="text-display text-accent block">
             {pillarLabel(pillar)}
           </span>
-          <h3 class="font-brand mt-4 text-2xl">{pillar.name}</h3>
-          <p class="text-cool-gray-1 mt-3 text-lg leading-relaxed">{pillar.description}</p>
+          <h3 class="text-title mt-8">{pillar.name}</h3>
+          <p class="text-subtle mt-4 leading-relaxed">{pillar.description}</p>
         </li>
       ))}
     </ol>
-    <p class="mt-12">
-      <a href="/approach" class="text-lg underline underline-offset-4 hover:no-underline">
-        Our approach, in depth
-      </a>
+    <p data-reveal class="mt-16">
+      <a href="/approach" class="link-underline text-xl">Our approach, in depth →</a>
     </p>
-  </section>
+  </Section>
 
   {firstBreak && (
-    <div data-photo-break data-reveal class="mt-24 md:mt-40">
-      <Photo photo={firstBreak} ratio="3:2" sizes="(min-width: 1152px) 1120px, calc(100vw - 2rem)" />
-    </div>
-  )}
-
-  {featuredCaseStudies.length > 0 && (
-    <section
-      data-section="featured-case-studies"
-      data-reveal
-      aria-labelledby="featured-heading"
-      class="mt-24 md:mt-40"
-    >
-      <h2 id="featured-heading" class="font-brand text-4xl tracking-tight md:text-6xl">
-        Missions accomplished
-      </h2>
-      <div class="mt-12 grid gap-x-12 gap-y-16 md:grid-cols-2">
-        {featuredCaseStudies.map((caseStudy) => (
-          <article class="group relative flex flex-col">
-            <CaseStudyMedia
-              media={caseStudy.heroMedia}
-              still
-              sizes="(min-width: 768px) 540px, 100vw"
-              class="border-red mb-6 aspect-[4/3] border-b-8 object-cover"
-            >
-              <div
-                slot="fallback"
-                aria-hidden="true"
-                class="bg-cool-gray-11 border-red mb-6 aspect-[4/3] border-b-8"
-              />
-            </CaseStudyMedia>
-            <p class="text-cool-gray-6 text-sm tracking-widest uppercase">
-              {caseStudy.client.name}
-            </p>
-            <h3 class="font-brand group-hover:text-red mt-2 text-3xl leading-tight">
-              <a href={`/work/${caseStudy.slug}/`} class="after:absolute after:inset-0">
-                {caseStudy.title}
-              </a>
-            </h3>
-            <p class="text-cool-gray-1 mt-3 text-lg leading-relaxed">{caseStudy.summary}</p>
-          </article>
-        ))}
-      </div>
-      <p class="mt-12">
-        <a href="/work" class="text-lg underline underline-offset-4 hover:no-underline">
-          All our work
-        </a>
-      </p>
-    </section>
-  )}
-
-  {secondBreak && (
-    <div data-photo-break data-reveal class="mt-24 md:mt-40">
+    <div data-photo-break>
       <Photo
-        photo={secondBreak}
-        ratio="3:2"
-        treatment="duotone"
-        sizes="(min-width: 1152px) 1120px, calc(100vw - 2rem)"
+        photo={firstBreak}
+        parallax={10}
+        frameClass="h-[70vh] min-h-[22rem] md:h-[90vh]"
+        sizes="100vw"
+        class="[&_.photo-credit]:container-site"
       />
     </div>
   )}
 
+  {featuredCaseStudies.length > 0 && (
+    <Section data-section="featured-case-studies" aria-labelledby="featured-heading">
+      <div data-reveal class="grid gap-8 md:grid-cols-12">
+        <p class="text-eyebrow text-subtle md:col-span-3">Selected work</p>
+        <h2 id="featured-heading" class="text-headline md:col-span-9">Missions accomplished</h2>
+      </div>
+      <div class="mt-20 grid gap-x-12 gap-y-24 md:mt-28 md:grid-cols-2">
+        {featuredCaseStudies.map((caseStudy, i) => (
+          <article data-reveal class:list={['group relative flex flex-col', i % 2 === 1 && 'md:mt-40']}>
+            <CaseStudyMedia
+              media={caseStudy.heroMedia}
+              still
+              sizes="(min-width: 768px) 45vw, 100vw"
+              class="mb-8 aspect-[4/5] w-full object-cover grayscale motion-safe:transition-[filter] motion-safe:duration-700 group-hover:grayscale-0"
+            >
+              <div
+                slot="fallback"
+                aria-hidden="true"
+                class="bg-stone text-ink mb-8 flex aspect-[4/5] items-end p-8"
+              >
+                <span class="text-headline">{caseStudy.client.name}</span>
+              </div>
+            </CaseStudyMedia>
+            <p class="text-eyebrow text-subtle">{caseStudy.client.name}</p>
+            <h3 class="text-title mt-3">
+              <a href={`/work/${caseStudy.slug}/`} class="link-underline after:absolute after:inset-0">
+                {caseStudy.title}
+              </a>
+            </h3>
+            <p class="text-subtle mt-4 max-w-xl leading-relaxed">{caseStudy.summary}</p>
+          </article>
+        ))}
+      </div>
+      <p data-reveal class="mt-20">
+        <a href="/work" class="link-underline text-xl">All our work →</a>
+      </p>
+    </Section>
+  )}
+
   {logoWallClients.length > 0 && (
-    <section data-section="logo-wall" data-reveal aria-labelledby="logo-wall-heading" class="mt-24 md:mt-40">
-      <h2 id="logo-wall-heading" class="font-brand text-4xl tracking-tight md:text-6xl">
-        Who we’ve worked with
-      </h2>
-      <ul class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+    <Section theme="stone" data-section="logo-wall" aria-labelledby="logo-wall-heading">
+      <div data-reveal class="grid gap-8 md:grid-cols-12">
+        <p class="text-eyebrow text-subtle md:col-span-3">Clients</p>
+        <h2 id="logo-wall-heading" class="text-headline md:col-span-9">Who we’ve worked with</h2>
+      </div>
+      <ul data-reveal class="mt-20 grid grid-cols-2 gap-px sm:grid-cols-3 md:mt-28 lg:grid-cols-6">
         {logoWallClients.map((client) => (
-          <li class="bg-paper flex aspect-[3/2] items-center justify-center p-6">
+          <li class="bg-paper flex aspect-[3/2] items-center justify-center p-8">
             <ContentImage
               image={client.logo}
               sizes="(min-width: 80rem) 10rem, (min-width: 40rem) 30vw, 45vw"
-              class="max-h-full w-auto object-contain grayscale"
+              class="max-h-full w-auto object-contain opacity-80 grayscale"
             />
           </li>
         ))}
       </ul>
-    </section>
+    </Section>
+  )}
+
+  {secondBreak && (
+    <div data-photo-break>
+      <Photo
+        photo={secondBreak}
+        parallax={12}
+        frameClass="h-[60vh] min-h-[20rem] md:h-[85vh]"
+        sizes="100vw"
+        class="[&_.photo-credit]:container-site"
+      />
+    </div>
   )}
 
   <Testimonials testimonials={testimonials} />
 
   {teaserAgents.length > 0 && (
-    <section data-section="agents" data-reveal aria-labelledby="agents-heading" class="mt-24 md:mt-40">
-      <h2 id="agents-heading" class="font-brand text-4xl tracking-tight md:text-6xl">
-        The Agents
-      </h2>
-      <ul class="mt-12 grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4 lg:gap-x-12">
-        {teaserAgents.map((agent) => (
-          <li>
+    <Section data-section="agents" aria-labelledby="agents-heading">
+      <div data-reveal class="grid gap-8 md:grid-cols-12">
+        <p class="text-eyebrow text-subtle md:col-span-3">The team</p>
+        <h2 id="agents-heading" class="text-headline md:col-span-9">The Agents</h2>
+      </div>
+      <ul class="mt-20 grid grid-cols-2 gap-x-6 gap-y-16 md:mt-28 lg:grid-cols-4 lg:gap-x-10">
+        {teaserAgents.map((agent, i) => (
+          <li data-reveal class:list={['group', i % 2 === 1 && 'lg:mt-24']}>
             <ContentImage
               image={agent.headshot}
-              sizes="(min-width: 64rem) 16rem, 50vw"
-              class="border-red mb-4 aspect-square w-full border-b-8 object-cover grayscale"
+              sizes="(min-width: 64rem) 20rem, 50vw"
+              class="mb-6 aspect-[4/5] w-full object-cover grayscale motion-safe:transition-[filter] motion-safe:duration-700 group-hover:grayscale-0"
             />
-            <h3 class="font-brand text-2xl leading-none">{agent.name}</h3>
-            <p class="text-cool-gray-6 mt-2">{agent.title}</p>
+            <h3 class="text-title">{agent.name}</h3>
+            <p class="text-subtle mt-2">{agent.title}</p>
           </li>
         ))}
       </ul>
-      <p class="mt-12">
-        <a href="/team" class="text-lg underline underline-offset-4 hover:no-underline">
-          Meet all the Agents
-        </a>
+      <p data-reveal class="mt-20">
+        <a href="/team" class="link-underline text-xl">Meet all the Agents →</a>
       </p>
-    </section>
+    </Section>
   )}
 
-  <section
-    data-section="lets-talk"
-    data-reveal
-    aria-labelledby="lets-talk-heading"
-    class="mt-24 grid items-center gap-12 md:mt-40 md:grid-cols-2"
-  >
-    <div>
-      <h2 id="lets-talk-heading" class="text-cool-gray-1 text-2xl md:text-3xl">
-        Have a brand that needs to matter more?
-      </h2>
-      <p class="mt-6">
-        <a
-          href="/contact"
-          class="font-brand text-red inline-block text-6xl leading-none tracking-tight hover:underline md:text-8xl"
-        >
-          Let’s talk
-        </a>
-      </p>
+  <Section theme="ink" data-section="lets-talk" aria-labelledby="lets-talk-heading">
+    <div class="grid items-center gap-16 md:grid-cols-12">
+      <div data-reveal class="md:col-span-7">
+        <h2 id="lets-talk-heading" class="text-lead text-subtle max-w-xl">Have a brand that needs to matter more?</h2>
+        <p class="mt-10">
+          <a href="/contact" class="text-display text-accent link-underline inline-block">Let’s talk</a>
+        </p>
+      </div>
+      {photos.letsTalk && (
+        <div class="md:col-span-5">
+          <Photo photo={photos.letsTalk} ratio="4:5" parallax={8} sizes="(min-width: 768px) 40vw, 100vw" />
+        </div>
+      )}
     </div>
-    {photos.letsTalk && (
-      <Photo photo={photos.letsTalk} ratio="4:5" sizes="(min-width: 768px) 540px, 100vw" />
-    )}
-  </section>
+  </Section>
 </BaseLayout>

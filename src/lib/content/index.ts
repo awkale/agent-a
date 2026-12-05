@@ -112,7 +112,7 @@ export async function getLogoWallClients(): Promise<LogoWallClient[]> {
     .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))
 }
 
-const HERO_PHOTOS = 3
+const HERO_PHOTOS = 6
 const PHOTO_BREAKS = 2
 
 /**
@@ -137,6 +137,17 @@ export async function getHomepagePhotos(): Promise<HomepagePhotos> {
 
 /** Fewer Testimonials than this and the homepage section would look thin. */
 const MIN_HOMEPAGE_TESTIMONIALS = 3
+
+const STUDIO_PHOTOS = 3
+
+/** Studio Photos (Agent A's own photos of its people at work), at most three, in placement order. For the team page. */
+export async function getStudioPhotos(): Promise<Photo[]> {
+  const photos = await (await contentSource()).getPhotos()
+  return photos
+    .filter((photo) => photo.kind === 'studio')
+    .sort((a, b) => (a.placementOrder ?? Number.MAX_SAFE_INTEGER) - (b.placementOrder ?? Number.MAX_SAFE_INTEGER))
+    .slice(0, STUDIO_PHOTOS)
+}
 
 /**
  * The Testimonials for the homepage, oldest first: all published ones once

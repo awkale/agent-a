@@ -1,19 +1,21 @@
 ---
+import Section from '../components/Section.astro'
 import StaggeredText from '../components/StaggeredText.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 ---
 
 <BaseLayout
+  theme="ink"
   title="Page not found"
   description="This page doesn't exist. It may have moved in the new Agent A site."
 >
-  <h1 class="font-brand mb-10 text-5xl tracking-tight md:text-8xl">
-    <StaggeredText text="Page not found" />
-  </h1>
-  <p class="mb-8 text-xl">This trail has gone cold.</p>
-  <p>
-    <a class="decoration-red hover:decoration-4 text-xl underline underline-offset-4" href="/">
-      Return home
-    </a>
-  </p>
+  <Section theme="ink" first>
+    <h1 class="text-display">
+      <StaggeredText text="Page not found" />
+    </h1>
+    <p class="text-lead text-subtle mt-12">This trail has gone cold.</p>
+    <p class="mt-12">
+      <a class="link-underline text-xl" href="/">Return home →</a>
+    </p>
+  </Section>
 </BaseLayout>

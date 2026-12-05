@@ -1,0 +1,29 @@
+---
+/**
+ * A colour band: a full-width section in one of the themes (see global.css),
+ * with generous vertical space and the site container inside.
+ *
+ * - theme: "paper" (default), "stone", "ink" or "red".
+ * - first: the page's first band, under the nav (more space above).
+ * - bleed: no container inside (for full-width content such as photo breaks).
+ * - as: the element, "section" by default.
+ * - class: extra classes for the band; inner: extra classes for the container.
+ * Other attributes (aria-labelledby, data-section…) pass through to the band.
+ */
+interface Props {
+  theme?: 'paper' | 'stone' | 'ink' | 'red'
+  first?: boolean
+  bleed?: boolean
+  as?: 'section' | 'div' | 'header' | 'li' | 'article' | 'nav'
+  class?: string
+  inner?: string
+  [key: string]: unknown
+}
+
+const { theme = 'paper', first = false, bleed = false, as: Tag = 'section', class: className, inner, ...rest } =
+  Astro.props
+---
+
+<Tag data-theme={theme} class:list={[first ? 'pt-page pb-section' : 'py-section', className]} {...rest}>
+  {bleed ? <slot /> : <div class:list={['container-site', inner]}><slot /></div>}
+</Tag>

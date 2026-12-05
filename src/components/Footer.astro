@@ -1,22 +1,63 @@
 ---
+/**
+ * The large red footer, as on the Gatsby site: big nav links, LinkedIn, the
+ * Agent A Radio playlist and the full-width Agent A wordmark.
+ */
 import { NAV_LINKS } from '../site'
+import Wordmark from './Wordmark.astro'
 
 const year = new Date().getFullYear()
+const LINKEDIN_URL = 'https://www.linkedin.com/in/alejandro-rodriguez-b406ab4/'
+const RADIO_URL = 'https://embed.music.apple.com/us/playlist/agent-a-radio/pl.u-leyl82AUj8Kj3m'
 ---
 
-<footer class="bg-red text-paper mt-24">
-  <div class="font-brand mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12 sm:flex-row sm:justify-between">
-    <nav aria-label="Footer">
-      <ul class="flex flex-col gap-2 text-2xl">
+<footer data-theme="red" class="overflow-hidden">
+  <div class="container-site grid gap-16 pt-24 md:pt-36 lg:grid-cols-12 lg:gap-12">
+    <nav aria-label="Footer" class="lg:col-span-5">
+      <ul class="text-headline space-y-2">
+        <li><a href="/" class="link-underline">Home</a></li>
         {NAV_LINKS.map(({ href, label }) => (
           <li>
-            <a href={href} class="hover:underline">
+            <a href={href} class="link-underline">
               {label}
             </a>
           </li>
         ))}
       </ul>
     </nav>
-    <p class="self-end text-sm">© {year} Agent A, Brooklyn, NY</p>
+
+    <div class="space-y-10 lg:col-span-3">
+      <div>
+        <p class="text-eyebrow">Follow</p>
+        <p class="font-brand mt-3 text-2xl">
+          <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" class="link-underline">
+            LinkedIn <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </p>
+      </div>
+      <div>
+        <p class="text-eyebrow">Studio</p>
+        <p class="font-brand mt-3 text-2xl">Brooklyn, NY</p>
+      </div>
+    </div>
+
+    <div class="lg:col-span-4">
+      <p class="text-eyebrow">Now playing: Agent A Radio</p>
+      <iframe
+        title="Agent A Radio, a playlist on Apple Music"
+        src={RADIO_URL}
+        loading="lazy"
+        height="450"
+        allow="autoplay *; encrypted-media *;"
+        sandbox="allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation"
+        class="mt-4 w-full max-w-xl overflow-hidden rounded-xl bg-transparent"></iframe>
+    </div>
+  </div>
+
+  <div class="container-site mt-24 md:mt-36">
+    <div data-drift="-6">
+      <Wordmark class="text-ink block w-full" />
+    </div>
+    <p class="text-eyebrow border-line mt-8 border-t py-8">© {year} Agent A, Brooklyn, NY</p>
   </div>
 </footer>

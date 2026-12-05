@@ -1,4 +1,5 @@
 ---
+import Section from '../../components/Section.astro'
 import StaggeredText from '../../components/StaggeredText.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 
@@ -36,22 +37,26 @@ const fields = [
 ] as const
 
 const inputClass =
-  'border-cool-gray-6 bg-ink text-paper focus:border-paper aria-[invalid=true]:border-red w-full border-b-2 px-0 py-3 text-xl'
-const labelClass = 'text-cool-gray-6 text-sm tracking-widest uppercase'
-const errorClass = 'text-paper border-red mt-2 border-l-4 pl-3 text-base empty:hidden'
+  'border-fg/40 text-fg focus:border-fg aria-[invalid=true]:border-red w-full border-b-2 bg-transparent px-0 py-3 text-2xl'
+const labelClass = 'text-eyebrow text-subtle'
+const errorClass = 'text-fg border-red mt-2 border-l-4 pl-3 text-base empty:hidden'
 ---
 
 <BaseLayout
   title="Contact"
   description="Tell Agent A about your brand. Send us a message and we'll get back to you."
 >
-  <h1 class="font-brand mb-6 text-5xl tracking-tight md:text-8xl">
+  <Section first aria-labelledby="contact-heading">
+  <div class="grid gap-16 lg:grid-cols-12">
+  <div class="lg:col-span-5">
+  <h1 id="contact-heading" class="text-display">
     <StaggeredText text="Get in touch" />
   </h1>
-  <p class="mb-12 max-w-2xl text-xl">
+  <p class="text-lead text-subtle mt-12 max-w-xl">
     Tell us a little about you and what you're working on. We'll get back to
     you.
   </p>
+  </div>
 
   <form
     name={FORM_NAME}
@@ -60,7 +65,7 @@ const errorClass = 'text-paper border-red mt-2 border-l-4 pl-3 text-base empty:h
     data-netlify="true"
     netlify-honeypot="bot-field"
     data-contact-form
-    class="max-w-2xl space-y-10"
+    class="space-y-12 lg:col-span-6 lg:col-start-7"
   >
     <input type="hidden" name="form-name" value={FORM_NAME} />
 
@@ -74,7 +79,7 @@ const errorClass = 'text-paper border-red mt-2 border-l-4 pl-3 text-base empty:h
     <div
       role="alert"
       data-error-summary
-      class="text-paper border-red border-l-4 pl-4 text-lg empty:hidden"
+      class="text-fg border-red border-l-4 pl-4 text-lg empty:hidden"
     ></div>
 
     {fields.map(({ name, label, type, autocomplete, required }) => (
@@ -125,11 +130,13 @@ const errorClass = 'text-paper border-red mt-2 border-l-4 pl-3 text-base empty:h
 
     <button
       type="submit"
-      class="bg-red text-paper font-brand hover:bg-paper hover:text-ink px-8 py-4 text-xl disabled:cursor-wait disabled:opacity-60"
+      class="bg-red text-paper font-brand hover:bg-ink px-10 py-5 text-2xl disabled:cursor-wait disabled:opacity-60"
     >
       Send message
     </button>
   </form>
+  </div>
+  </Section>
 </BaseLayout>
 
 <script>

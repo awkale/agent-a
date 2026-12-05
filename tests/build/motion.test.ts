@@ -7,9 +7,11 @@ import { fixtureCaseStudies } from '../../src/lib/content/fixtures/case-studies'
 import { allPages, distPath, loadPage, readDistFile } from './dist'
 
 /**
- * Motion: CSS-only scroll-reveal on sections and staggered entrance for large
- * headlines. Every animation lives inside a prefers-reduced-motion:
- * no-preference media query, so with reduced motion turned on nothing animates.
+ * Motion: the staggered headline entrance and transitions are CSS; scroll motion
+ * (reveals, parallax, scrubbed text, smooth scrolling) is the motion script,
+ * which does nothing under reduced motion (tests/motion-script.test.ts). Every CSS
+ * animation and transition lives inside a prefers-reduced-motion: no-preference
+ * media query, so with reduced motion turned on nothing animates.
  */
 function builtCss(): string {
   const files = readdirSync(distPath('_astro'))
@@ -40,9 +42,8 @@ describe('motion CSS', () => {
     motion.push(decl)
   })
 
-  it('animates the scroll-reveal and staggered headlines', () => {
+  it('animates the staggered headlines', () => {
     const selectors = motion.map((decl) => (decl.parent as Rule).selector ?? '').join(' ')
-    expect(selectors).toContain('data-reveal')
     expect(selectors).toContain('data-stagger-item')
   })
 
@@ -96,9 +97,8 @@ describe('scroll-reveal', () => {
   it('reveals each homepage section after the hero', () => {
     const page = loadPage('/')
     for (const name of ['pillars', 'featured-case-studies', 'logo-wall', 'agents', 'lets-talk']) {
-      expect(page(`[data-section="${name}"]`).is('[data-reveal]'), name).toBe(true)
+      expect(page(`[data-section="${name}"] [data-reveal]`).length, name).toBeGreaterThan(0)
     }
-    expect(page('[data-photo-break][data-reveal]').length).toBeGreaterThan(0)
   })
 
   it.each(['/work', '/team', '/approach', `/work/${fixtureCaseStudies[0]!.slug}`])(
