@@ -4,7 +4,7 @@ import CaseStudyMedia from '../../components/CaseStudyMedia.astro'
 import RichText from '../../components/RichText.astro'
 import StaggeredText from '../../components/StaggeredText.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
-import { getCaseStudies, getCaseStudy } from '../../lib/content'
+import { caseStudyPageTitle, getCaseStudies, getCaseStudy } from '../../lib/content'
 
 export const getStaticPaths = (async () => {
   const caseStudies = await getCaseStudies()
@@ -18,7 +18,7 @@ const { heroMedia } = caseStudy
 ---
 
 <BaseLayout
-  title={`${caseStudy.title} for ${caseStudy.client.name}`}
+  title={caseStudyPageTitle(caseStudy)}
   description={caseStudy.summary}
   image={shareImage?.url}
 >

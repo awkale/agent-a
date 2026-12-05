@@ -91,6 +91,19 @@ describe('pillarLabel', () => {
   })
 })
 
+describe('caseStudyPageTitle', () => {
+  const titled = (title: string) => ({ title, client: { name: 'Waterloo' } })
+
+  it('names the Client when the title does not', () => {
+    expect(content.caseStudyPageTitle(titled('Water down nothing'))).toBe('Water down nothing for Waterloo')
+  })
+
+  it('does not repeat a Client the title already names', () => {
+    expect(content.caseStudyPageTitle(titled('Waterloo: Communications'))).toBe('Waterloo: Communications')
+    expect(content.caseStudyPageTitle(titled('Launching waterloo sparkling'))).toBe('Launching waterloo sparkling')
+  })
+})
+
 describe('getCaseStudy share image', () => {
   it('is the hero image, for link previews', async () => {
     const found = await content.getCaseStudy('northwind-reserve')

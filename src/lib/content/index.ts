@@ -80,6 +80,15 @@ export function pillarLabel(pillar: Pick<Pillar, 'number'>): string {
   return String(pillar.number).padStart(2, '0')
 }
 
+/**
+ * A Case Study's page title: its title, followed by "for <Client>" unless the title already names the Client
+ * (migrated titles read "Client: category").
+ */
+export function caseStudyPageTitle(caseStudy: { title: string; client: { name: string } }): string {
+  const { title, client } = caseStudy
+  return title.toLowerCase().includes(client.name.toLowerCase()) ? title : `${title} for ${client.name}`
+}
+
 /** An image's renditions as a `srcset` attribute: `<url> <width>w`, smallest first. */
 export function srcset(image: Image): string {
   return image.sources.map((source) => `${source.url} ${source.width}w`).join(', ')
