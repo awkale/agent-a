@@ -113,7 +113,6 @@ interface Renditions {
   quality: number
 }
 
-const HEADSHOT: Renditions = { widths: [400, 800, 1200], defaultWidth: 800, quality: 80 }
 const LOGO: Renditions = { widths: [200, 400, 800], defaultWidth: 400, quality: 80 }
 const MEDIA: Renditions = { widths: [640, 1024, 1600, 2400], defaultWidth: 1600, quality: 80 }
 /** Photos keep their original as the largest rendition, however wide. */
@@ -167,22 +166,14 @@ export function createContentfulSource(env: ContentfulSettings): ContentSource {
       return items
         .slice()
         .sort(byOrder)
-        .flatMap((entry): Agent[] => {
-          const { firstName, lastName, title, bio, headshot, headshotAlt } = entry.fields
-          const name = [firstName, lastName].filter(Boolean).join(' ')
-          // headshotAlt is required once 0006 runs; the fallbacks cover the time before.
-          const alt = headshotAlt?.trim() || (headshot && describedAs(headshot)) || `${name}, headshot`
-          const image = headshot && toImage(headshot, alt, HEADSHOT)
-          if (!image) return [] // An Agent without a headshot is not ready to show.
-          return [
-            {
-              id: entry.sys.id,
-              name,
-              title: title ?? '',
-              bio: paragraphs(bio ?? ''),
-              headshot: image,
-            },
-          ]
+        .map((entry): Agent => {
+          const { firstName, lastName, title, bio } = entry.fields
+          return {
+            id: entry.sys.id,
+            name: [firstName, lastName].filter(Boolean).join(' '),
+            title: title ?? '',
+            bio: paragraphs(bio ?? ''),
+          }
         })
     },
 

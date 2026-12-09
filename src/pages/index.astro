@@ -1,6 +1,5 @@
 ---
 import CaseStudyMedia from '../components/CaseStudyMedia.astro'
-import ContentImage from '../components/ContentImage.astro'
 import Photo from '../components/Photo.astro'
 import Section from '../components/Section.astro'
 import Testimonials from '../components/Testimonials.astro'
@@ -199,13 +198,8 @@ const mosaic = [
         <h2 id="agents-heading" class="text-headline md:col-span-12">The Agents</h2>
       </div>
       <ul class="mt-20 grid grid-cols-2 gap-x-6 gap-y-16 md:mt-28 lg:grid-cols-4 lg:gap-x-10">
-        {teaserAgents.map((agent, i) => (
-          <li data-reveal class:list={['group', i % 2 === 1 && 'lg:mt-24']}>
-            <ContentImage
-              image={agent.headshot}
-              sizes="(min-width: 64rem) 20rem, 50vw"
-              class="mb-6 aspect-[4/5] w-full object-cover grayscale motion-safe:transition-[filter] motion-safe:duration-700 group-hover:grayscale-0"
-            />
+        {teaserAgents.map((agent) => (
+          <li data-reveal class="group">
             <h3 class="text-title">{agent.name}</h3>
             <p class="text-subtle mt-2">{agent.title}</p>
           </li>

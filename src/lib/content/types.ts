@@ -32,7 +32,6 @@ export interface Agent {
   title: string
   /** Plain-text paragraphs; empty when the Agent has no bio. */
   bio: string[]
-  headshot: Image
 }
 
 /**

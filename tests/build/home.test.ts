@@ -162,20 +162,14 @@ describe('/', () => {
   describe('Agents teaser', () => {
     const agents = section('agents')
 
-    it('shows Agents with their headshots and links to the team page', () => {
+    it('shows Agents by name and title, without photos, and links to the team page', () => {
       const names = agents
         .find('h3')
         .map((_, el) => page(el).text().trim())
         .get()
       expect(names).toEqual(fixtureAgents.slice(0, 4).map((a) => a.name))
+      expect(agents.find('img')).toHaveLength(0)
       expect(agents.find('a[href="/team"]')).toHaveLength(1)
-    })
-
-    it('offers each headshot at several widths', () => {
-      agents.find('img').each((_, img) => {
-        expect(page(img).attr('srcset')?.match(/ \d+w/g)?.length).toBeGreaterThan(1)
-        expect(page(img).attr('sizes')).toBeTruthy()
-      })
     })
   })
 
