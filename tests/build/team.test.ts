@@ -6,12 +6,12 @@ import { loadPage } from './dist'
 describe('/team', () => {
   const page = loadPage('/team')
 
-  it('shows every Agent with name, title and headshot', () => {
+  it('shows every Agent with name and title, with no photo', () => {
     for (const agent of fixtureAgents) {
       const card = page('article').filter((_, el) => page(el).find('h2').text().includes(agent.name))
       expect(card, agent.name).toHaveLength(1)
       expect(card.text()).toContain(agent.title)
-      expect(card.find('img').attr('src')).toBeTruthy()
+      expect(card.find('img')).toHaveLength(0)
     }
   })
 
@@ -37,13 +37,6 @@ describe('/team', () => {
     }
     // The fixtures include a bio with more than one paragraph.
     expect(fixtureAgents.some((agent) => agent.bio.length > 1)).toBe(true)
-  })
-
-  it('offers each headshot at several widths', () => {
-    page('article img').each((_, img) => {
-      expect(page(img).attr('srcset')?.match(/ \d+w/g)?.length).toBeGreaterThan(1)
-      expect(page(img).attr('sizes')).toBeTruthy()
-    })
   })
 
   it("ends with a Let's talk call to action to the contact page", () => {

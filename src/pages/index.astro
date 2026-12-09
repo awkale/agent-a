@@ -1,6 +1,5 @@
 ---
 import CaseStudyMedia from '../components/CaseStudyMedia.astro'
-import ContentImage from '../components/ContentImage.astro'
 import Photo from '../components/Photo.astro'
 import Section from '../components/Section.astro'
 import Testimonials from '../components/Testimonials.astro'
@@ -9,22 +8,38 @@ import {
   getFeaturedCaseStudies,
   getHomepagePhotos,
   getHomepageTestimonials,
-  getLogoWallClients,
   getPillars,
   getTeaserAgents,
   pillarLabel,
 } from '../lib/content'
 import { SITE_NAME } from '../site'
 
-const [pillars, featuredCaseStudies, logoWallClients, testimonials, teaserAgents, photos] =
+const [pillars, featuredCaseStudies, testimonials, teaserAgents, photos] =
   await Promise.all([
     getPillars(),
     getFeaturedCaseStudies(),
-    getLogoWallClients(),
     getHomepageTestimonials(),
     getTeaserAgents(),
     getHomepagePhotos(),
   ])
+
+// "Who we've worked with" is a plain text list, not logos.
+const CLIENTS = [
+  'LAGOS',
+  'Centrum',
+  'Suntory',
+  'Boston Beer',
+  'Haleon',
+  'LVMH',
+  'PepsiCo',
+  'Diageo',
+  'Rémy Martin',
+  'Etsy',
+  'Colgate-Palmolive',
+  'Coty',
+  'SEV Laser',
+  'UNICEF',
+] as const
 
 const VALUES = ['Truth', 'Ideas', 'Courage'] as const
 const [firstBreak, secondBreak] = photos.breaks
@@ -86,8 +101,7 @@ const mosaic = [
 
   <Section data-section="pillars" aria-labelledby="pillars-heading">
     <div data-reveal class="grid gap-8 md:grid-cols-12">
-      <p class="text-eyebrow text-subtle md:col-span-3">Our approach</p>
-      <h2 id="pillars-heading" class="text-headline md:col-span-9">How we operate</h2>
+      <h2 id="pillars-heading" class="text-headline md:col-span-12">How we operate</h2>
     </div>
     <ol class="mt-20 grid gap-16 md:mt-28 md:grid-cols-3 md:gap-12">
       {pillars.map((pillar) => (
@@ -120,8 +134,7 @@ const mosaic = [
   {featuredCaseStudies.length > 0 && (
     <Section data-section="featured-case-studies" aria-labelledby="featured-heading">
       <div data-reveal class="grid gap-8 md:grid-cols-12">
-        <p class="text-eyebrow text-subtle md:col-span-3">Selected work</p>
-        <h2 id="featured-heading" class="text-headline md:col-span-9">Missions accomplished</h2>
+        <h2 id="featured-heading" class="text-headline md:col-span-12">Missions accomplished</h2>
       </div>
       <div class="mt-20 grid gap-x-12 gap-y-24 md:mt-28 md:grid-cols-2">
         {featuredCaseStudies.map((caseStudy, i) => (
@@ -156,25 +169,14 @@ const mosaic = [
     </Section>
   )}
 
-  {logoWallClients.length > 0 && (
-    <Section theme="stone" data-section="logo-wall" aria-labelledby="logo-wall-heading">
-      <div data-reveal class="grid gap-8 md:grid-cols-12">
-        <p class="text-eyebrow text-subtle md:col-span-3">Clients</p>
-        <h2 id="logo-wall-heading" class="text-headline md:col-span-9">Who we’ve worked with</h2>
-      </div>
-      <ul data-reveal class="mt-20 grid grid-cols-2 gap-px sm:grid-cols-3 md:mt-28 lg:grid-cols-6">
-        {logoWallClients.map((client) => (
-          <li class="bg-paper flex aspect-[3/2] items-center justify-center p-8">
-            <ContentImage
-              image={client.logo}
-              sizes="(min-width: 80rem) 10rem, (min-width: 40rem) 30vw, 45vw"
-              class="max-h-full w-auto object-contain opacity-80 grayscale"
-            />
-          </li>
-        ))}
-      </ul>
-    </Section>
-  )}
+  <Section theme="stone" data-section="logo-wall" aria-labelledby="logo-wall-heading">
+    <div data-reveal class="grid gap-8 md:grid-cols-12">
+      <h2 id="logo-wall-heading" class="text-headline md:col-span-12">Who we’ve worked with</h2>
+    </div>
+    <ul data-reveal class="text-title mt-20 grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 md:mt-28">
+      {CLIENTS.map((name) => <li>{name}</li>)}
+    </ul>
+  </Section>
 
   {secondBreak && (
     <div data-photo-break>
@@ -193,17 +195,11 @@ const mosaic = [
   {teaserAgents.length > 0 && (
     <Section data-section="agents" aria-labelledby="agents-heading">
       <div data-reveal class="grid gap-8 md:grid-cols-12">
-        <p class="text-eyebrow text-subtle md:col-span-3">The team</p>
-        <h2 id="agents-heading" class="text-headline md:col-span-9">The Agents</h2>
+        <h2 id="agents-heading" class="text-headline md:col-span-12">The Agents</h2>
       </div>
       <ul class="mt-20 grid grid-cols-2 gap-x-6 gap-y-16 md:mt-28 lg:grid-cols-4 lg:gap-x-10">
-        {teaserAgents.map((agent, i) => (
-          <li data-reveal class:list={['group', i % 2 === 1 && 'lg:mt-24']}>
-            <ContentImage
-              image={agent.headshot}
-              sizes="(min-width: 64rem) 20rem, 50vw"
-              class="mb-6 aspect-[4/5] w-full object-cover grayscale motion-safe:transition-[filter] motion-safe:duration-700 group-hover:grayscale-0"
-            />
+        {teaserAgents.map((agent) => (
+          <li data-reveal class="group">
             <h3 class="text-title">{agent.name}</h3>
             <p class="text-subtle mt-2">{agent.title}</p>
           </li>

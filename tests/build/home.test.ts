@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 
 import { fixtureAgents } from '../../src/lib/content/fixtures/agents'
 import { fixtureCaseStudies } from '../../src/lib/content/fixtures/case-studies'
-import { fixtureClients } from '../../src/lib/content/fixtures/clients'
 import { fixturePillars } from '../../src/lib/content/fixtures/pillars'
 import { fixtureTestimonials } from '../../src/lib/content/fixtures/testimonials'
 import { loadPage } from './dist'
@@ -104,26 +103,30 @@ describe('/', () => {
     })
   })
 
-  describe('logo wall', () => {
-    it('shows only Clients set to show on the logo wall that have a logo, alt text being the Client name', () => {
-      const alts = section('logo-wall')
-        .find('img')
-        .map((_, el) => page(el).attr('alt'))
+  describe('client list', () => {
+    it('shows the clients as a plain text list, with no logos', () => {
+      const wall = section('logo-wall')
+      expect(wall.find('img')).toHaveLength(0)
+      const names = wall
+        .find('li')
+        .map((_, el) => page(el).text().trim())
         .get()
-      expect(alts).toEqual(['Globex Coffee', 'Northwind Spirits'])
-      // The fixtures include a Client not on the wall and one on the wall without a logo.
-      expect(fixtureClients.acme.showOnLogoWall).toBe(false)
-      expect(fixtureClients.initech.showOnLogoWall).toBe(true)
-      expect(fixtureClients.initech.logo).toBeUndefined()
-    })
-
-    it('offers each logo at several widths', () => {
-      section('logo-wall')
-        .find('img')
-        .each((_, img) => {
-          expect(page(img).attr('srcset')?.match(/ \d+w/g)?.length).toBeGreaterThan(1)
-          expect(page(img).attr('sizes')).toBeTruthy()
-        })
+      expect(names).toEqual([
+        'LAGOS',
+        'Centrum',
+        'Suntory',
+        'Boston Beer',
+        'Haleon',
+        'LVMH',
+        'PepsiCo',
+        'Diageo',
+        'Rémy Martin',
+        'Etsy',
+        'Colgate-Palmolive',
+        'Coty',
+        'SEV Laser',
+        'UNICEF',
+      ])
     })
   })
 
@@ -159,20 +162,14 @@ describe('/', () => {
   describe('Agents teaser', () => {
     const agents = section('agents')
 
-    it('shows Agents with their headshots and links to the team page', () => {
+    it('shows Agents by name and title, without photos, and links to the team page', () => {
       const names = agents
         .find('h3')
         .map((_, el) => page(el).text().trim())
         .get()
       expect(names).toEqual(fixtureAgents.slice(0, 4).map((a) => a.name))
+      expect(agents.find('img')).toHaveLength(0)
       expect(agents.find('a[href="/team"]')).toHaveLength(1)
-    })
-
-    it('offers each headshot at several widths', () => {
-      agents.find('img').each((_, img) => {
-        expect(page(img).attr('srcset')?.match(/ \d+w/g)?.length).toBeGreaterThan(1)
-        expect(page(img).attr('sizes')).toBeTruthy()
-      })
     })
   })
 

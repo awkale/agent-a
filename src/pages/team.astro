@@ -1,5 +1,4 @@
 ---
-import ContentImage from '../components/ContentImage.astro'
 import LetsTalk from '../components/LetsTalk.astro'
 import Photo from '../components/Photo.astro'
 import Section from '../components/Section.astro'
@@ -39,13 +38,8 @@ const studioLayout = [
 
   <Section theme="stone" aria-label="Agents">
     <div class="grid gap-x-10 gap-y-24 sm:grid-cols-2 lg:grid-cols-3">
-      {agents.map((agent, i) => (
-        <article data-reveal class:list={['group flex flex-col', i % 3 === 1 && 'lg:mt-24']}>
-          <ContentImage
-            image={agent.headshot}
-            sizes="(min-width: 64rem) 26rem, (min-width: 40rem) 50vw, 100vw"
-            class="mb-8 aspect-[4/5] w-full object-cover grayscale motion-safe:transition-[filter] motion-safe:duration-700 group-hover:grayscale-0"
-          />
+      {agents.map((agent) => (
+        <article data-reveal class="group flex flex-col">
           <h2 class="text-title">{agent.name}</h2>
           <p class="text-subtle mt-2 text-lg">{agent.title}</p>
           {agent.bio.length > 0 && (
@@ -65,6 +59,12 @@ const studioLayout = [
         </article>
       ))}
     </div>
+  </Section>
+
+  <Section aria-label="How we work">
+    <p data-reveal class="text-lead text-subtle max-w-4xl">
+      We work with the world’s most talented creative minds and plugged-in production houses: the right teams, custom-picked for each challenge.
+    </p>
   </Section>
 
   <LetsTalk />
