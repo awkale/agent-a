@@ -8,6 +8,7 @@ import {
   getHomepageTestimonials,
   getTeaserAgents,
 } from '../lib/content'
+import { CLIENTS } from '../clients'
 import { APPROACH } from '../site-approach'
 import { SITE_NAME } from '../site'
 
@@ -17,24 +18,6 @@ const [testimonials, teaserAgents, photos] =
     getTeaserAgents(),
     getHomepagePhotos(),
   ])
-
-// "Who we've worked with" is a plain text list, not logos.
-const CLIENTS = [
-  'LAGOS',
-  'Centrum',
-  'Suntory',
-  'Boston Beer',
-  'Haleon',
-  'LVMH',
-  'PepsiCo',
-  'Diageo',
-  'Rémy Martin',
-  'Etsy',
-  'Colgate-Palmolive',
-  'Coty',
-  'SEV Laser',
-  'UNICEF',
-] as const
 
 const [firstBreak, secondBreak] = photos.breaks
 ---

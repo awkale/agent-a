@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { CLIENTS } from '../../src/clients'
 import { fixtureCaseStudies } from '../../src/lib/content/fixtures/case-studies'
 import { distFileExists, loadPage, readDistFile } from './dist'
 
@@ -12,6 +13,13 @@ describe('/work', () => {
 
   it('keeps the spy flavour in the heading', () => {
     expect(page('h1').text()).toMatch(/missions accomplished/i)
+  })
+
+  it('repeats the homepage client list under the heading', () => {
+    const names = page('[data-clients] li')
+      .map((_, el) => page(el).text().trim())
+      .get()
+    expect(names).toEqual([...CLIENTS])
   })
 
   it('lists every Case Study card in sort order', () => {
