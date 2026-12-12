@@ -4,6 +4,7 @@ import LetsTalk from '../../components/LetsTalk.astro'
 import Section from '../../components/Section.astro'
 import StaggeredText from '../../components/StaggeredText.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
+import { CLIENTS } from '../../clients'
 import { getCaseStudies } from '../../lib/content'
 
 const caseStudies = await getCaseStudies()
@@ -24,6 +25,10 @@ const PANELS = ['bg-red text-paper', 'bg-stone text-ink', 'bg-paper text-ink'] a
     <p class="text-lead text-subtle mt-12 max-w-4xl md:mt-16">
       Brand strategy, innovation and creative work for some of the world’s leading brands.
     </p>
+
+    <ul data-clients class="text-title mt-16 grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 md:mt-20">
+      {CLIENTS.map((name) => <li>{name}</li>)}
+    </ul>
 
     {caseStudies.length === 0 ? (
       <p class="text-lead mt-24">New Case Studies are on their way.</p>
