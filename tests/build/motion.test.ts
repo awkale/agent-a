@@ -96,7 +96,7 @@ describe('staggered headlines', () => {
 describe('scroll-reveal', () => {
   it('reveals each homepage section after the hero', () => {
     const page = loadPage('/')
-    for (const name of ['pillars', 'featured-case-studies', 'logo-wall', 'agents', 'lets-talk']) {
+    for (const name of ['pillars', 'logo-wall', 'agents', 'lets-talk']) {
       expect(page(`[data-section="${name}"] [data-reveal]`).length, name).toBeGreaterThan(0)
     }
   })

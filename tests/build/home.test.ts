@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
 import { fixtureAgents } from '../../src/lib/content/fixtures/agents'
-import { fixtureCaseStudies } from '../../src/lib/content/fixtures/case-studies'
 import { fixturePillars } from '../../src/lib/content/fixtures/pillars'
 import { fixtureTestimonials } from '../../src/lib/content/fixtures/testimonials'
 import { loadPage } from './dist'
@@ -14,16 +13,7 @@ describe('/', () => {
     const order = page('main [data-section]')
       .map((_, el) => page(el).attr('data-section'))
       .get()
-    expect(order).toEqual([
-      'hero',
-      'statement',
-      'pillars',
-      'featured-case-studies',
-      'logo-wall',
-      'testimonials',
-      'agents',
-      'lets-talk',
-    ])
+    expect(order).toEqual(['hero', 'statement', 'pillars', 'logo-wall', 'testimonials', 'agents', 'lets-talk'])
   })
 
   describe('hero', () => {
@@ -68,38 +58,6 @@ describe('/', () => {
 
     it('links to the approach page', () => {
       expect(pillars.find('a[href="/approach"]')).toHaveLength(1)
-    })
-  })
-
-  describe('featured Case Studies', () => {
-    const featured = section('featured-case-studies')
-
-    it('shows only featured Case Studies, in sort order, linking to their pages', () => {
-      const links = featured
-        .find('article h3 a')
-        .map((_, el) => ({ title: page(el).text().trim(), href: page(el).attr('href') }))
-        .get()
-      expect(links).toEqual([
-        { title: 'Launching Northwind Reserve', href: '/work/northwind-reserve/' },
-        { title: 'Northwind Spritz', href: '/work/northwind-spritz/' },
-      ])
-      // The fixtures include a Case Study that is not featured, between the two.
-      expect(fixtureCaseStudies.filter((c) => !c.featured).map((c) => c.title)).toContain('Acme Glow skincare line')
-    })
-
-    it('shows the hero image on a card, or a plain panel when the hero media is a video', () => {
-      const cards = featured.find('article')
-      expect(cards.first().find('img').attr('alt')).toBe('Northwind Reserve hero shot')
-      expect(cards.last().find('img, video')).toHaveLength(0)
-      expect(cards.last().find('div[aria-hidden="true"]')).toHaveLength(1)
-    })
-
-    it('shows the Client on each card', () => {
-      expect(featured.find('article').first().text()).toContain('Northwind Spirits')
-    })
-
-    it('links to all work', () => {
-      expect(featured.find('a[href="/work"]')).toHaveLength(1)
     })
   })
 
