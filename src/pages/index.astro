@@ -49,14 +49,6 @@ const [firstBreak, secondBreak] = photos.breaks
             {String(i + 1).padStart(2, '0')}
           </span>
           <h3 class="text-title mt-8">{step.name}</h3>
-          <div class="mt-8 space-y-8">
-            {step.points.map((point) => (
-              <div>
-                <h4 class="text-lead">{point.title}</h4>
-                <p class="text-subtle mt-3 leading-relaxed">{point.text}</p>
-              </div>
-            ))}
-          </div>
         </li>
       ))}
     </ol>
