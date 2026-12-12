@@ -66,17 +66,7 @@ describe('motion CSS', () => {
   })
 })
 
-const staggerIndexes = (page: ReturnType<typeof loadPage>, scope: string) =>
-  page(`${scope} [data-stagger-item]`)
-    .map((_, el) => page(el).attr('style'))
-    .get()
-
 describe('staggered headlines', () => {
-  it('staggers the Values on the homepage, one after another', () => {
-    const page = loadPage('/')
-    expect(staggerIndexes(page, '[data-values]')).toEqual(['--i: 0', '--i: 1', '--i: 2'])
-  })
-
   const caseStudy = `/work/${fixtureCaseStudies[0]!.slug}`
   it.each(['/work', '/team', '/approach', '/contact', caseStudy, '/contact/thanks', '/404.html'])(
     '%s staggers its h1 word by word, keeping the heading text intact',

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
 import { fixtureAgents } from '../../src/lib/content/fixtures/agents'
-import { fixturePillars } from '../../src/lib/content/fixtures/pillars'
 import { fixtureTestimonials } from '../../src/lib/content/fixtures/testimonials'
 import { loadPage } from './dist'
 
@@ -20,40 +19,36 @@ describe('/', () => {
     const hero = section('hero')
 
     it('states what Agent A is', () => {
-      expect(hero.find('h1').text()).toMatch(/Brooklyn-based brand and innovation studio/)
+      expect(hero.find('h1').text()).toMatch(/indie team of researchers, brand strategists, producers and creatives/)
     })
 
-    it('sets the Values large: Truth, Ideas, Courage', () => {
-      const values = hero
-        .find('[data-values] li')
-        .map((_, el) => page(el).text().trim())
-        .get()
-      expect(values).toEqual(['Truth', 'Ideas', 'Courage'])
+    it('says where Agent A comes from', () => {
+      expect(hero.text()).toContain('Brooklyn born in 2010. Global reach.')
     })
 
-    it('shows a grid of Photos in the shared treatment, the first loaded eagerly', () => {
-      const photos = hero.find('[data-photo]')
-      expect(photos.length).toBeGreaterThanOrEqual(2)
-      expect(photos.first().find('img').attr('loading')).toBe('eager')
+    it('has no Values and no Photo grid', () => {
+      expect(hero.find('[data-values]')).toHaveLength(0)
+      expect(hero.find('[data-photo]')).toHaveLength(0)
     })
   })
 
   describe('pillars', () => {
     const pillars = section('pillars')
 
-    it('numbers each Pillar 01, 02, 03… with its name and description', () => {
+    it('numbers Research, Strategy and Execution 01, 02, 03', () => {
       const items = pillars.find('li')
-      expect(items).toHaveLength(fixturePillars.length)
+      expect(items).toHaveLength(3)
       expect(
         items
           .find('[data-pillar-number]')
           .map((_, el) => page(el).text().trim())
           .get()
-      ).toEqual(['01', '02', '03', '04'])
-      items.each((i, el) => {
-        expect(page(el).text()).toContain(fixturePillars[i]!.name)
-        expect(page(el).text()).toContain(fixturePillars[i]!.description)
-      })
+      ).toEqual(['01', '02', '03'])
+      expect(items.map((_, el) => page(el).find('h3').text().trim()).get()).toEqual([
+        'Research',
+        'Strategy',
+        'Execution',
+      ])
     })
 
     it('links to the approach page', () => {
