@@ -1,11 +1,9 @@
 ---
-import CaseStudyMedia from '../components/CaseStudyMedia.astro'
 import Photo from '../components/Photo.astro'
 import Section from '../components/Section.astro'
 import Testimonials from '../components/Testimonials.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import {
-  getFeaturedCaseStudies,
   getHomepagePhotos,
   getHomepageTestimonials,
   getPillars,
@@ -14,10 +12,9 @@ import {
 } from '../lib/content'
 import { SITE_NAME } from '../site'
 
-const [pillars, featuredCaseStudies, testimonials, teaserAgents, photos] =
+const [pillars, testimonials, teaserAgents, photos] =
   await Promise.all([
     getPillars(),
-    getFeaturedCaseStudies(),
     getHomepageTestimonials(),
     getTeaserAgents(),
     getHomepagePhotos(),
@@ -129,44 +126,6 @@ const mosaic = [
         class="[&_.photo-credit]:container-site"
       />
     </div>
-  )}
-
-  {featuredCaseStudies.length > 0 && (
-    <Section data-section="featured-case-studies" aria-labelledby="featured-heading">
-      <div data-reveal class="grid gap-8 md:grid-cols-12">
-        <h2 id="featured-heading" class="text-headline md:col-span-12">Missions accomplished</h2>
-      </div>
-      <div class="mt-20 grid gap-x-12 gap-y-24 md:mt-28 md:grid-cols-2">
-        {featuredCaseStudies.map((caseStudy, i) => (
-          <article data-reveal class:list={['group relative flex flex-col', i % 2 === 1 && 'md:mt-40']}>
-            <CaseStudyMedia
-              media={caseStudy.heroMedia}
-              still
-              sizes="(min-width: 768px) 45vw, 100vw"
-              class="mb-8 aspect-[4/5] w-full object-cover grayscale motion-safe:transition-[filter] motion-safe:duration-700 group-hover:grayscale-0"
-            >
-              <div
-                slot="fallback"
-                aria-hidden="true"
-                class="bg-stone text-ink mb-8 flex aspect-[4/5] items-end p-8"
-              >
-                <span class="text-headline">{caseStudy.client.name}</span>
-              </div>
-            </CaseStudyMedia>
-            <p class="text-eyebrow text-subtle">{caseStudy.client.name}</p>
-            <h3 class="text-title mt-3">
-              <a href={`/work/${caseStudy.slug}/`} class="link-underline after:absolute after:inset-0">
-                {caseStudy.title}
-              </a>
-            </h3>
-            <p class="text-subtle mt-4 max-w-xl leading-relaxed">{caseStudy.summary}</p>
-          </article>
-        ))}
-      </div>
-      <p data-reveal class="mt-20">
-        <a href="/work" class="link-underline text-xl">All our work →</a>
-      </p>
-    </Section>
   )}
 
   <Section theme="stone" data-section="logo-wall" aria-labelledby="logo-wall-heading">
