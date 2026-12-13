@@ -70,20 +70,18 @@ describe('/', () => {
         .map((_, el) => page(el).text().trim())
         .get()
       expect(names).toEqual([
-        'LAGOS',
-        'Centrum',
-        'Suntory',
-        'Boston Beer',
         'Haleon',
-        'LVMH',
         'PepsiCo',
-        'Diageo',
-        'Rémy Martin',
         'Etsy',
-        'Colgate-Palmolive',
-        'Coty',
-        'SEV Laser',
-        'UNICEF',
+        'Diageo',
+        'Suntory',
+        'Colgate',
+        'Boston Beer',
+        'LAGOS',
+        'SEV Skin',
+        'Waterloo sparkling',
+        'Unicef',
+        'LVMH',
       ])
     })
   })
