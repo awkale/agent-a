@@ -70,6 +70,15 @@ interface ClientSkeleton {
   }
 }
 
+/** Content type `workedWith` (contentful/content-types/0007): one name in the "Who we've worked with" list. */
+interface WorkedWithSkeleton {
+  contentTypeId: 'workedWith'
+  fields: {
+    name: EntryFieldTypes.Symbol
+    order: EntryFieldTypes.Integer
+  }
+}
+
 /** Content type `caseStudy` (contentful/content-types/0002), displayed as Case Study. */
 interface CaseStudySkeleton {
   contentTypeId: 'caseStudy'
@@ -250,6 +259,17 @@ export function createContentfulSource(env: ContentfulSettings): ContentSource {
             ...(logo && { logo }),
           }
         })
+    },
+
+    async getWorkedWith() {
+      const items = await entriesOrNone(() =>
+        client.getEntries<WorkedWithSkeleton>({ content_type: 'workedWith', limit: 1000 })
+      )
+      return items
+        .slice()
+        .sort(byOrder)
+        .map((entry) => entry.fields.name?.trim() ?? '')
+        .filter(Boolean) // A name needs text.
     },
 
     async getPhotos() {

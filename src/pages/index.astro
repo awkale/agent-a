@@ -7,16 +7,17 @@ import {
   getHomepagePhotos,
   getHomepageTestimonials,
   getTeaserAgents,
+  getWorkedWith,
 } from '../lib/content'
-import { CLIENTS } from '../clients'
 import { APPROACH } from '../site-approach'
 import { SITE_NAME } from '../site'
 
-const [testimonials, teaserAgents, photos] =
+const [testimonials, teaserAgents, photos, workedWith] =
   await Promise.all([
     getHomepageTestimonials(),
     getTeaserAgents(),
     getHomepagePhotos(),
+    getWorkedWith(),
   ])
 
 const [firstBreak, secondBreak] = photos.breaks
@@ -74,7 +75,7 @@ const [firstBreak, secondBreak] = photos.breaks
       <h2 id="logo-wall-heading" class="text-headline md:col-span-12">Who we’ve worked with</h2>
     </div>
     <ul data-reveal class="text-title mt-20 grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 md:mt-28">
-      {CLIENTS.map((name) => <li>{name}</li>)}
+      {workedWith.map((name) => <li>{name}</li>)}
     </ul>
   </Section>
 

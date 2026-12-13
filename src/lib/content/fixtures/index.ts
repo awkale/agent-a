@@ -5,6 +5,7 @@ import { fixtureClients } from './clients'
 import { allFixturePhotos } from './photos'
 import { fixturePillars } from './pillars'
 import { fixtureTestimonials } from './testimonials'
+import { fixtureWorkedWith } from './worked-with'
 
 /** Content source backed by local fixtures. Used when CONTENT_SOURCE=fixtures. */
 export const fixtureSource: ContentSource = {
@@ -19,6 +20,9 @@ export const fixtureSource: ContentSource = {
   },
   async getClients() {
     return Object.values(fixtureClients)
+  },
+  async getWorkedWith() {
+    return fixtureWorkedWith
   },
   async getPhotos() {
     return allFixturePhotos

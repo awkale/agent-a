@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { fixtureAgents } from '../../src/lib/content/fixtures/agents'
 import { fixtureTestimonials } from '../../src/lib/content/fixtures/testimonials'
+import { fixtureWorkedWith } from '../../src/lib/content/fixtures/worked-with'
 import { loadPage } from './dist'
 
 describe('/', () => {
@@ -69,20 +70,7 @@ describe('/', () => {
         .find('li')
         .map((_, el) => page(el).text().trim())
         .get()
-      expect(names).toEqual([
-        'Haleon',
-        'PepsiCo',
-        'Etsy',
-        'Diageo',
-        'Suntory',
-        'Colgate',
-        'Boston Beer',
-        'LAGOS',
-        'SEV Skin',
-        'Waterloo sparkling',
-        'Unicef',
-        'LVMH',
-      ])
+      expect(names).toEqual(fixtureWorkedWith)
     })
   })
 

@@ -4,10 +4,9 @@ import LetsTalk from '../../components/LetsTalk.astro'
 import Section from '../../components/Section.astro'
 import StaggeredText from '../../components/StaggeredText.astro'
 import BaseLayout from '../../layouts/BaseLayout.astro'
-import { CLIENTS } from '../../clients'
-import { getCaseStudies } from '../../lib/content'
+import { getCaseStudies, getWorkedWith } from '../../lib/content'
 
-const caseStudies = await getCaseStudies()
+const [caseStudies, workedWith] = await Promise.all([getCaseStudies(), getWorkedWith()])
 
 // Cards without an image get a coloured panel with the Client's name, alternating colours.
 const PANELS = ['bg-red text-paper', 'bg-stone text-ink', 'bg-paper text-ink'] as const
@@ -27,7 +26,7 @@ const PANELS = ['bg-red text-paper', 'bg-stone text-ink', 'bg-paper text-ink'] a
     </p>
 
     <ul data-clients class="text-title mt-16 grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 md:mt-20">
-      {CLIENTS.map((name) => <li>{name}</li>)}
+      {workedWith.map((name) => <li>{name}</li>)}
     </ul>
 
     {caseStudies.length === 0 ? (

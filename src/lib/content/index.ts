@@ -112,6 +112,11 @@ export async function getLogoWallClients(): Promise<LogoWallClient[]> {
     .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }))
 }
 
+/** The names in the "Who we've worked with" list, in the editor-defined order. */
+export async function getWorkedWith(): Promise<string[]> {
+  return (await contentSource()).getWorkedWith()
+}
+
 const HERO_PHOTOS = 6
 const PHOTO_BREAKS = 2
 

@@ -182,6 +182,8 @@ export interface ContentSource {
   getCaseStudies(): Promise<CaseStudy[]>
   /** All Clients, on the logo wall or not. Empty until the content type exists. */
   getClients(): Promise<Client[]>
+  /** The names in the plain text "Who we've worked with" list, in the editor-defined order. Empty until the content type exists. */
+  getWorkedWith(): Promise<string[]>
   /** All Photos, oldest upload first. Empty until the content type exists. */
   getPhotos(): Promise<Photo[]>
   /** All published Testimonials, oldest first. Empty until the content type exists. */
