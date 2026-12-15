@@ -13,7 +13,7 @@ describe('/approach', () => {
     steps.each((i, el) => {
       for (const point of APPROACH[i]!.points) {
         expect(page(el).text()).toContain(point.title)
-        expect(page(el).text()).toContain(point.text)
+        if ('text' in point) expect(page(el).text()).toContain(point.text)
       }
     })
   })

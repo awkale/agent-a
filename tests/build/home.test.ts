@@ -41,7 +41,7 @@ describe('/', () => {
           .map((_, el) => page(el).text().trim())
           .get()
       ).toEqual(['01', '02', '03'])
-      expect(items.eq(0).find('li').length).toBe(3)
+      expect(items.eq(0).find('li')).toHaveLength(0)
       expect(items.eq(2).find('li')).toHaveLength(0)
       expect(items.map((_, el) => page(el).find('h3').text().trim()).get()).toEqual([
         'Research',

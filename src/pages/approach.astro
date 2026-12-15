@@ -28,7 +28,7 @@ const BANDS = ['stone', 'ink', 'paper'] as const
             {step.points.map((point) => (
               <div>
                 <h3 class="text-lead">{point.title}</h3>
-                <p class="text-subtle mt-4 leading-relaxed">{point.text}</p>
+                {'text' in point && <p class="text-subtle mt-4 leading-relaxed">{point.text}</p>}
               </div>
             ))}
           </div>
