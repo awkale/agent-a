@@ -2,6 +2,7 @@
 export const APPROACH = [
   {
     name: 'Research',
+    lines: ['We get to know your people.', "We find your brand's edge.", 'We map the culture.'],
     points: [
       {
         title: 'We get to know your people.',
@@ -19,6 +20,7 @@ export const APPROACH = [
   },
   {
     name: 'Strategy',
+    lines: ["We define your brand's role.", "We build your brand's world.", 'We shape how it shows up.'],
     points: [
       {
         title: "We stake out your brand's place in people's lives and in culture.",
@@ -36,6 +38,7 @@ export const APPROACH = [
   },
   {
     name: 'Execution',
+    lines: [],
     points: [
       {
         title: 'We bring in the right talent.',
