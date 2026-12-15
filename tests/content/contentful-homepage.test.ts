@@ -109,6 +109,20 @@ describe('Contentful Photos', () => {
     expect(photos[0]).toMatchObject({ alt: 'A street', kind: 'atmosphere', width: 1200, height: 800 })
   })
 
+  it('never offers a Photo wider than the Images API serves (4000px), however wide the original', async () => {
+    getEntries.mockResolvedValue({
+      items: [
+        { sys: { id: 'p1' }, fields: { image: imageAsset('wide', 6000, 4000), alt: 'Wide', kind: 'atmosphere' } },
+      ],
+    })
+    const [photo] = await source.getPhotos()
+    const widths = photo!.sources.map((source) => source.width)
+    expect(Math.max(...widths)).toBe(4000)
+    expect(photo!.width).toBe(4000)
+    expect(photo!.url).toContain('?w=4000&')
+    for (const source of photo!.sources) expect(source.url).not.toMatch(/w=(?:[5-9]\d{3}|\d{5,})/)
+  })
+
   it('maps homepage placement and placement order; a Photo without a placement is placed nowhere', async () => {
     getEntries.mockResolvedValue({
       items: [

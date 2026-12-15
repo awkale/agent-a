@@ -124,8 +124,10 @@ interface Renditions {
 
 const LOGO: Renditions = { widths: [200, 400, 800], defaultWidth: 400, quality: 80 }
 const MEDIA: Renditions = { widths: [640, 1024, 1600, 2400], defaultWidth: 1600, quality: 80 }
-/** Photos keep their original as the largest rendition, however wide. */
-const PHOTO: Renditions = { widths: [640, 1024, 1600, 2400], maxWidth: Infinity, quality: 75 }
+/** The widest rendition the Contentful Images API serves: a larger `w` is refused (HTTP 400), so the image never loads. */
+const MAX_IMAGE_WIDTH = 4000
+/** Photos go up to the Images API's widest rendition, or their original width if that is narrower. */
+const PHOTO: Renditions = { widths: [640, 1024, 1600, 2400], maxWidth: MAX_IMAGE_WIDTH, quality: 75 }
 
 /** Editor-defined `order` ascending; entries without one go last. */
 function byOrder(a: { fields: { order?: number } }, b: { fields: { order?: number } }): number {
