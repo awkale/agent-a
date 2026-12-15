@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { fixtureAgents } from '../../src/lib/content/fixtures/agents'
 import { fixtureTestimonials } from '../../src/lib/content/fixtures/testimonials'
+import { fixtureWorkedWith } from '../../src/lib/content/fixtures/worked-with'
 import { loadPage } from './dist'
 
 describe('/', () => {
@@ -19,11 +20,7 @@ describe('/', () => {
     const hero = section('hero')
 
     it('states what Agent A is', () => {
-      expect(hero.find('h1').text()).toMatch(/indie team of researchers, brand strategists, producers and creatives/)
-    })
-
-    it('says where Agent A comes from', () => {
-      expect(hero.text()).toContain('Brooklyn born in 2010. Global reach.')
+      expect(hero.find('h1').text()).toMatch(/We’re Agent A\. We help brands matter\./)
     })
 
     it('has no Values and no Photo grid', () => {
@@ -36,7 +33,7 @@ describe('/', () => {
     const pillars = section('pillars')
 
     it('numbers Research, Strategy and Execution 01, 02, 03', () => {
-      const items = pillars.find('li')
+      const items = pillars.find('ol > li')
       expect(items).toHaveLength(3)
       expect(
         items
@@ -44,6 +41,8 @@ describe('/', () => {
           .map((_, el) => page(el).text().trim())
           .get()
       ).toEqual(['01', '02', '03'])
+      expect(items.eq(0).find('li')).toHaveLength(0)
+      expect(items.eq(2).find('li')).toHaveLength(0)
       expect(items.map((_, el) => page(el).find('h3').text().trim()).get()).toEqual([
         'Research',
         'Strategy',
@@ -69,22 +68,7 @@ describe('/', () => {
         .find('li')
         .map((_, el) => page(el).text().trim())
         .get()
-      expect(names).toEqual([
-        'LAGOS',
-        'Centrum',
-        'Suntory',
-        'Boston Beer',
-        'Haleon',
-        'LVMH',
-        'PepsiCo',
-        'Diageo',
-        'Rémy Martin',
-        'Etsy',
-        'Colgate-Palmolive',
-        'Coty',
-        'SEV Laser',
-        'UNICEF',
-      ])
+      expect(names).toEqual(fixtureWorkedWith)
     })
   })
 

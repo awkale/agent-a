@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { CLIENTS } from '../../src/clients'
 import { fixtureCaseStudies } from '../../src/lib/content/fixtures/case-studies'
+import { fixtureWorkedWith } from '../../src/lib/content/fixtures/worked-with'
 import { distFileExists, loadPage, readDistFile } from './dist'
 
 const SITE = 'https://www.agent-a-ny.com'
@@ -19,7 +19,7 @@ describe('/work', () => {
     const names = page('[data-clients] li')
       .map((_, el) => page(el).text().trim())
       .get()
-    expect(names).toEqual([...CLIENTS])
+    expect(names).toEqual(fixtureWorkedWith)
   })
 
   it('lists every Case Study card in sort order', () => {

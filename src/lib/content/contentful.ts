@@ -70,6 +70,15 @@ interface ClientSkeleton {
   }
 }
 
+/** Content type `workedWith` (contentful/content-types/0007): one name in the "Who we've worked with" list. */
+interface WorkedWithSkeleton {
+  contentTypeId: 'workedWith'
+  fields: {
+    name: EntryFieldTypes.Symbol
+    order: EntryFieldTypes.Integer
+  }
+}
+
 /** Content type `caseStudy` (contentful/content-types/0002), displayed as Case Study. */
 interface CaseStudySkeleton {
   contentTypeId: 'caseStudy'
@@ -115,8 +124,10 @@ interface Renditions {
 
 const LOGO: Renditions = { widths: [200, 400, 800], defaultWidth: 400, quality: 80 }
 const MEDIA: Renditions = { widths: [640, 1024, 1600, 2400], defaultWidth: 1600, quality: 80 }
-/** Photos keep their original as the largest rendition, however wide. */
-const PHOTO: Renditions = { widths: [640, 1024, 1600, 2400], maxWidth: Infinity, quality: 75 }
+/** The widest rendition the Contentful Images API serves: a larger `w` is refused (HTTP 400), so the image never loads. */
+const MAX_IMAGE_WIDTH = 4000
+/** Photos go up to the Images API's widest rendition, or their original width if that is narrower. */
+const PHOTO: Renditions = { widths: [640, 1024, 1600, 2400], maxWidth: MAX_IMAGE_WIDTH, quality: 75 }
 
 /** Editor-defined `order` ascending; entries without one go last. */
 function byOrder(a: { fields: { order?: number } }, b: { fields: { order?: number } }): number {
@@ -250,6 +261,17 @@ export function createContentfulSource(env: ContentfulSettings): ContentSource {
             ...(logo && { logo }),
           }
         })
+    },
+
+    async getWorkedWith() {
+      const items = await entriesOrNone(() =>
+        client.getEntries<WorkedWithSkeleton>({ content_type: 'workedWith', limit: 1000 })
+      )
+      return items
+        .slice()
+        .sort(byOrder)
+        .map((entry) => entry.fields.name?.trim() ?? '')
+        .filter(Boolean) // A name needs text.
     },
 
     async getPhotos() {

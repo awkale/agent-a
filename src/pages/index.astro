@@ -7,16 +7,17 @@ import {
   getHomepagePhotos,
   getHomepageTestimonials,
   getTeaserAgents,
+  getWorkedWith,
 } from '../lib/content'
-import { CLIENTS } from '../clients'
 import { APPROACH } from '../site-approach'
 import { SITE_NAME } from '../site'
 
-const [testimonials, teaserAgents, photos] =
+const [testimonials, teaserAgents, photos, workedWith] =
   await Promise.all([
     getHomepageTestimonials(),
     getTeaserAgents(),
     getHomepagePhotos(),
+    getWorkedWith(),
   ])
 
 const [firstBreak, secondBreak] = photos.breaks
@@ -24,17 +25,12 @@ const [firstBreak, secondBreak] = photos.breaks
 
 <BaseLayout title={SITE_NAME}>
   <Section first data-section="hero" aria-labelledby="hero-heading">
-    <h1 id="hero-heading" class="text-headline max-w-5xl">
-      We’re Agent A, an indie team of researchers, brand strategists, producers and creatives designed to make brands matter.
-    </h1>
-    <p class="text-lead text-accent mt-12 md:mt-16">Brooklyn born in 2010. Global reach.</p>
+      <h1 id="hero-heading" class="text-headline max-w-5xl">We’re Agent A.<br /> We help brands matter.</h1>
   </Section>
 
   <Section theme="ink" data-section="statement" aria-label="What we do">
     <p data-scrub-text class="text-headline max-w-6xl">
-      We’re multicultural moderators, researchers, brand strategists, creatives and designers working with some of
-      the world’s leading brands. We merge consumer and cultural insights with imagination, curiosity and a healthy
-      obsession with facts to unlock growth.
+        Strategists, creatives, designers and producers. One team that turns consumer and cultural insight into growth, with imagination, curiosity and a healthy obsession with facts. We work with brands big and small, across industries, and as a challenger ourselves, startups and founder-led brands feel like kin.
     </p>
   </Section>
 
@@ -49,6 +45,11 @@ const [firstBreak, secondBreak] = photos.breaks
             {String(i + 1).padStart(2, '0')}
           </span>
           <h3 class="text-title mt-8">{step.name}</h3>
+          {step.lines.length > 0 && (
+            <ul class="text-subtle mt-6 space-y-2 text-lg">
+              {step.lines.map((line) => <li>{line}</li>)}
+            </ul>
+          )}
         </li>
       ))}
     </ol>
@@ -74,7 +75,7 @@ const [firstBreak, secondBreak] = photos.breaks
       <h2 id="logo-wall-heading" class="text-headline md:col-span-12">Who we’ve worked with</h2>
     </div>
     <ul data-reveal class="text-title mt-20 grid grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 md:mt-28">
-      {CLIENTS.map((name) => <li>{name}</li>)}
+      {workedWith.map((name) => <li>{name}</li>)}
     </ul>
   </Section>
 
