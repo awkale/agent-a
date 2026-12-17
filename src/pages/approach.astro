@@ -24,14 +24,11 @@ const BANDS = ['stone', 'ink', 'paper'] as const
             {String(i + 1).padStart(2, '0')}
           </span>
           <h2 class="text-headline mt-8 uppercase">{step.name}</h2>
-          <div class="mt-12 grid gap-12 md:grid-cols-3">
-            {step.points.map((point) => (
-              <div>
-                <h3 class="text-lead">{point.title}</h3>
-                {'text' in point && <p class="text-subtle mt-4 leading-relaxed">{point.text}</p>}
-              </div>
-            ))}
-          </div>
+          <p class="text-lead mt-12 max-w-4xl">{step.lead}</p>
+          <ul data-approach-list class="text-title mt-10 max-w-4xl space-y-3">
+            {step.list.map((item) => <li>{item}</li>)}
+          </ul>
+          {step.note && <p data-approach-note class="text-subtle mt-8 text-sm">{step.note}</p>}
         </div>
       </Section>
     ))}

@@ -22,9 +22,26 @@ describe('/work', () => {
     expect(names).toEqual(fixtureWorkedWith)
   })
 
-  it('lists every Case Study card in sort order', () => {
+  it('opens with the intro under the heading, then a lead-in line above the grid', () => {
+    expect(page('[data-work-intro]').text().trim()).toMatch(/^We’ve been at this since 2010\./)
+    expect(page('[data-work-lead-in]').text().trim()).toBe('Here’s some of our more recent work.')
+  })
+
+  it('lists only the featured Case Study cards, in sort order', () => {
     const titles = cards.map((_, el) => page(el).find('h2').text().trim()).get()
-    expect(titles).toEqual(['Launching Northwind Reserve', 'Acme Glow skincare line', 'Northwind Spritz'])
+    expect(titles).toEqual(['Launching Northwind Reserve', 'Northwind Spritz'])
+  })
+
+  it('makes the first card the lead card, with its result', () => {
+    const lead = page('[data-lead-card]')
+    expect(lead).toHaveLength(1)
+    expect(lead.is(cards.first())).toBe(true)
+    expect(lead.find('[data-result]').text().trim()).toBe(reserve.result)
+    expect(cards.last().find('[data-result]')).toHaveLength(0)
+  })
+
+  it('gives every card link a name', () => {
+    cards.each((_, el) => expect(page(el).find('h2 a').text().trim()).not.toBe(''))
   })
 
   it('shows Client, title and capabilities on each card, linking to the Case Study', () => {
@@ -40,7 +57,7 @@ describe('/work', () => {
 
   it('shows the hero image on cards that have one, and nothing for a video hero', () => {
     const imageCounts = cards.map((_, el) => page(el).find('img').length).get()
-    expect(imageCounts).toEqual([1, 1, 0])
+    expect(imageCounts).toEqual([1, 0])
     expect(cards.find('video')).toHaveLength(0)
   })
 
@@ -135,8 +152,8 @@ describe('/work/<slug>', () => {
 
     it('links to the next Case Study', () => {
       const next = page('[data-next-case-study]')
-      expect(next.attr('href')).toBe('/work/acme-glow/')
-      expect(next.text()).toContain('Acme Glow skincare line')
+      expect(next.attr('href')).toBe('/work/northwind-spritz/')
+      expect(next.text()).toContain('Northwind Spritz')
     })
 
     it("has a Let's talk call to action to the contact page", () => {
@@ -148,6 +165,10 @@ describe('/work/<slug>', () => {
 
   describe('a Case Study with no body', () => {
     const page = loadPage('/work/acme-glow')
+
+    it('links next to the first featured Case Study', () => {
+      expect(page('[data-next-case-study]').attr('href')).toBe('/work/northwind-reserve/')
+    })
 
     it('still renders its summary and gallery', () => {
       expect(page('[data-case-study-body]')).toHaveLength(0)

@@ -149,6 +149,8 @@ export interface CaseStudy {
   gallery: Media[]
   capabilities: string[]
   featured: boolean
+  /** One-line headline result, shown on the lead Work card (e.g. "Sales up 45% in a category growing 6%."). Optional. */
+  result?: string
 }
 
 /** A Case Study and the one after it in sort order (the last wraps to the first). */
