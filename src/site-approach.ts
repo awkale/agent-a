@@ -1,43 +1,51 @@
-/** The Approach: Research, Strategy, Execution. Shared by the homepage and /approach. */
-export const APPROACH = [
+/**
+ * The Approach: Research, Strategy, Execution. Shared by the homepage and /approach.
+ *
+ * - `summary`: the one line under each step on the homepage.
+ * - `lead`, `list`, `note`: the step's text on /approach: a lead-in line, a short list
+ *   (no bullets, no end punctuation) and, for Research only, a line of small type under the list.
+ */
+export interface ApproachStep {
+  name: string
+  summary: string
+  lead: string
+  list: readonly string[]
+  note?: string
+}
+
+export const APPROACH: readonly ApproachStep[] = [
   {
     name: 'Research',
-    lines: [],
-    points: [
-      {
-        title: 'We get to know your people.',
-      },
-      {
-        title: 'We find your brand’s edge',
-      },
-      {
-        title: 'We map the culture.',
-      },
+    summary: 'Qual and quant research with your fans, category buyers and cultural experts.',
+    lead: 'Qualitative and quantitative research with your fans, category buyers and cultural experts, to uncover:',
+    list: [
+      'The cultural shifts that matter',
+      'The unwritten rules of your category',
+      'The tensions in people’s lives',
+      'What makes your brand unique',
     ],
+    note: 'From in-home interviews and journals to national surveys.',
   },
   {
     name: 'Strategy',
-    lines: [],
-    points: [
-      {
-        title: 'We define your brand’s role',
-      },
-      {
-        title: 'We build your brand’s world',
-      },
-      {
-        title: 'We shape how it shows up',
-      },
+    summary: 'A blueprint for your brand’s role, its world and how it shows up in the way we live.',
+    lead: 'Turning those insights into a blueprint that distills:',
+    list: [
+      'Your brand’s role in people’s lives, communities and culture',
+      'Its world, attitude, behavior and cues',
+      'How and where it shows up in the way we live',
     ],
   },
   {
     name: 'Execution',
-    lines: [],
-    points: [
-      {
-        title: 'We bring in the right talent',
-        text: 'No two projects are alike. Once the strategy is set, we draw on our global network for the right creative and production talent, then make the work ourselves or partner closely with whoever does.',
-      },
+    summary: 'Hand-picked creative and production talent to fit the assignment.',
+    lead: 'Hand-picking the right creative and production talent to fit the assignment, whether it’s:',
+    list: [
+      'A campaign, from first idea to finished film',
+      'Branded entertainment, from web series to short films',
+      'Experiences, online and in real life',
+      'Cultural partnerships',
+      'New products, from territory to concept',
     ],
   },
-] as const
+]

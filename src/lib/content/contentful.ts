@@ -93,6 +93,8 @@ interface CaseStudySkeleton {
     capabilities: EntryFieldTypes.Array<EntryFieldTypes.Symbol>
     featured: EntryFieldTypes.Boolean
     sortOrder: EntryFieldTypes.Number
+    /** Added by contentful/content-types/0008. */
+    result: EntryFieldTypes.Symbol
   }
 }
 
@@ -239,6 +241,7 @@ export function createContentfulSource(env: ContentfulSettings): ContentSource {
               }),
               capabilities: f.capabilities ?? [],
               featured: f.featured ?? false,
+              ...(f.result?.trim() && { result: f.result.trim() }),
             },
           ]
         })

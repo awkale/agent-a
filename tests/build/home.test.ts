@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { fixtureAgents } from '../../src/lib/content/fixtures/agents'
 import { fixtureTestimonials } from '../../src/lib/content/fixtures/testimonials'
 import { fixtureWorkedWith } from '../../src/lib/content/fixtures/worked-with'
+import { APPROACH } from '../../src/site-approach'
 import { loadPage } from './dist'
 
 describe('/', () => {
@@ -13,7 +14,7 @@ describe('/', () => {
     const order = page('main [data-section]')
       .map((_, el) => page(el).attr('data-section'))
       .get()
-    expect(order).toEqual(['hero', 'statement', 'pillars', 'logo-wall', 'testimonials', 'agents', 'lets-talk'])
+    expect(order).toEqual(['hero', 'pillars', 'logo-wall', 'testimonials', 'agents', 'lets-talk'])
   })
 
   describe('hero', () => {
@@ -21,6 +22,26 @@ describe('/', () => {
 
     it('states what Agent A is', () => {
       expect(hero.find('h1').text()).toMatch(/We’re Agent A\. We help brands matter\./)
+    })
+
+    it('follows the headline with the hero line, then the small-type line', () => {
+      expect(
+        hero
+          .children()
+          .find('h1, [data-hero-line], [data-hero-small]')
+          .map((_, el) =>
+            page(el).attr('data-hero-line') !== undefined
+              ? 'A1'
+              : page(el).attr('data-hero-small') !== undefined
+                ? 'A2'
+                : 'h1'
+          )
+          .get()
+      ).toEqual(['h1', 'A1', 'A2'])
+      expect(hero.find('[data-hero-line]').text().trim()).toBe(
+        'Strategists. Creatives. Producers. One team turning cultural and consumer insight into growth.'
+      )
+      expect(hero.find('[data-hero-small]').text().trim()).toBe('Born in Brooklyn in 2010. Global reach.')
     })
 
     it('has no Values and no Photo grid', () => {
@@ -48,6 +69,15 @@ describe('/', () => {
         'Strategy',
         'Execution',
       ])
+    })
+
+    it('adds a one-line description under each step', () => {
+      expect(
+        pillars
+          .find('[data-pillar-summary]')
+          .map((_, el) => page(el).text().trim())
+          .get()
+      ).toEqual(APPROACH.map((step) => step.summary))
     })
 
     it('links to the approach page', () => {

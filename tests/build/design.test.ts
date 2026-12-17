@@ -87,11 +87,6 @@ describe('motion hooks', () => {
     const page = loadPage('/')
     expect(page('[data-photo-break] [data-parallax]').length).toBeGreaterThan(0)
   })
-
-  it('reads the homepage statement word by word as you scroll', () => {
-    const page = loadPage('/')
-    expect(page('[data-section="statement"] [data-scrub-text]').text().trim().length).toBeGreaterThan(0)
-  })
 })
 
 describe('/team photos', () => {

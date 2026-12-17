@@ -25,6 +25,7 @@ export const fixtureCaseStudies: CaseStudy[] = [
     title: 'Launching Northwind Reserve',
     client: fixtureClients.northwind,
     summary: 'A new premium rum, from consumer insight to shelf in nine months.',
+    result: 'Sold out in its first month.',
     body: [
       {
         kind: 'heading',

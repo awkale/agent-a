@@ -164,19 +164,24 @@ export async function getHomepageTestimonials(): Promise<Testimonial[]> {
 }
 
 /**
- * One Case Study by slug, plus the next one in sort order (the last wraps to
- * the first). Undefined when no Case Study has that slug.
+ * One Case Study by slug, plus the next one: "Next mission" cycles through the featured Case Studies only,
+ * in grid order (the last wraps to the first). A Case Study that is not featured points to the first
+ * featured one. With no featured Case Studies, it cycles through all of them. Undefined when no Case Study
+ * has that slug.
  */
 export async function getCaseStudy(slug: string): Promise<CaseStudyWithNext | undefined> {
   return withNext(await getCaseStudies()).find(({ caseStudy }) => caseStudy.slug === slug)
 }
 
 function withNext(caseStudies: CaseStudy[]): CaseStudyWithNext[] {
-  return caseStudies.map((caseStudy, i) => {
+  const featured = caseStudies.filter((caseStudy) => caseStudy.featured)
+  const cycle = featured.length > 0 ? featured : caseStudies
+  return caseStudies.map((caseStudy) => {
     const { heroMedia } = caseStudy
+    const at = cycle.indexOf(caseStudy)
     return {
       caseStudy,
-      next: caseStudies[(i + 1) % caseStudies.length]!,
+      next: cycle[(at + 1) % cycle.length]!,
       ...(heroMedia?.kind === 'image' && { shareImage: heroMedia.image }),
     }
   })

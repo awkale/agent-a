@@ -26,12 +26,10 @@ const [firstBreak, secondBreak] = photos.breaks
 <BaseLayout title={SITE_NAME}>
   <Section first data-section="hero" aria-labelledby="hero-heading">
       <h1 id="hero-heading" class="text-headline max-w-5xl">We’re Agent A.<br /> We help brands matter.</h1>
-  </Section>
-
-  <Section theme="ink" data-section="statement" aria-label="What we do">
-    <p data-scrub-text class="text-headline max-w-6xl">
-        Strategists, creatives, designers and producers. One team that turns consumer and cultural insight into growth, with imagination, curiosity and a healthy obsession with facts. We work with brands big and small, across industries, and as a challenger ourselves, startups and founder-led brands feel like kin.
-    </p>
+      <p data-hero-line class="text-lead mt-10 max-w-3xl">
+        Strategists. Creatives. Producers. One team turning cultural and consumer insight into growth.
+      </p>
+      <p data-hero-small class="text-subtle mt-4 text-sm">Born in Brooklyn in 2010. Global reach.</p>
   </Section>
 
   <Section data-section="pillars" aria-labelledby="pillars-heading">
@@ -45,11 +43,7 @@ const [firstBreak, secondBreak] = photos.breaks
             {String(i + 1).padStart(2, '0')}
           </span>
           <h3 class="text-title mt-8">{step.name}</h3>
-          {step.lines.length > 0 && (
-            <ul class="text-subtle mt-6 space-y-2 text-lg">
-              {step.lines.map((line) => <li>{line}</li>)}
-            </ul>
-          )}
+          <p data-pillar-summary class="text-subtle mt-6 text-lg">{step.summary}</p>
         </li>
       ))}
     </ol>

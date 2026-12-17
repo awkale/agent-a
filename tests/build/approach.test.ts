@@ -7,15 +7,27 @@ describe('/approach', () => {
   const page = loadPage('/approach')
   const steps = page('main ol > li')
 
-  it('shows Research, Strategy and Execution with their points, in order', () => {
+  it('shows Research, Strategy and Execution, each with a lead-in line and a short list, in order', () => {
     expect(steps).toHaveLength(APPROACH.length)
     expect(steps.map((_, el) => page(el).find('h2').text().trim()).get()).toEqual(['Research', 'Strategy', 'Execution'])
     steps.each((i, el) => {
-      for (const point of APPROACH[i]!.points) {
-        expect(page(el).text()).toContain(point.title)
-        if ('text' in point) expect(page(el).text()).toContain(point.text)
-      }
+      const step = APPROACH[i]!
+      expect(page(el).find('p').first().text().trim()).toBe(step.lead)
+      const items = page(el)
+        .find('[data-approach-list] li')
+        .map((_, li) => page(li).text().trim())
+        .get()
+      expect(items).toEqual([...step.list])
+      // List lines carry no end punctuation.
+      for (const item of items) expect(item).not.toMatch(/[.,;:!?]$/)
     })
+  })
+
+  it('puts the small-type line under the Research list only', () => {
+    const notes = page('[data-approach-note]')
+    expect(notes).toHaveLength(1)
+    expect(notes.text().trim()).toBe('From in-home interviews and journals to national surveys.')
+    expect(steps.eq(0).find('[data-approach-note]')).toHaveLength(1)
   })
 
   it('numbers the steps 01, 02, 03', () => {
