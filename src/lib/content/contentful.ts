@@ -9,6 +9,7 @@ import type {
   CaseStudy,
   Client,
   ContentSource,
+  HeroSky,
   Image,
   Media,
   Photo,
@@ -136,6 +137,16 @@ function byOrder(a: { fields: { order?: number } }, b: { fields: { order?: numbe
   return (a.fields.order ?? Number.MAX_SAFE_INTEGER) - (b.fields.order ?? Number.MAX_SAFE_INTEGER)
 }
 
+/**
+ * The homepage hero's three Contentful assets. Editors swap the clip by uploading a new file to the
+ * same asset (Contentful keeps the id), so a new video needs no code change.
+ */
+const HERO_SKY_ASSETS = {
+  video: '44l2KVXlWKDmfeIE2wSNKE',
+  poster: '70wzQzCWjGLhEZ3TToGojd',
+  end: '2iCRe1emFvKV7ABZndSA6B',
+}
+
 export interface ContentfulSettings {
   spaceId: string | undefined
   /** Content Delivery API token: published content. */
@@ -171,6 +182,18 @@ export function createContentfulSource(env: ContentfulSettings): ContentSource {
   ).withoutUnresolvableLinks
 
   return {
+    async getHeroSky(): Promise<HeroSky | undefined> {
+      const { items } = await client.getAssets({ 'sys.id[in]': Object.values(HERO_SKY_ASSETS), limit: 10 })
+      const url = (id: string): string | undefined => {
+        const file = items.find((asset) => asset.sys.id === id)?.fields.file
+        return file?.url ? `https:${file.url}` : undefined
+      }
+      const [videoUrl, posterUrl, endUrl] = [HERO_SKY_ASSETS.video, HERO_SKY_ASSETS.poster, HERO_SKY_ASSETS.end].map(
+        url
+      )
+      return videoUrl && posterUrl && endUrl ? { videoUrl, posterUrl, endUrl } : undefined
+    },
+
     async getAgents() {
       const { items } = await client.getEntries<AgentsSkeleton>({
         content_type: 'agents',

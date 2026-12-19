@@ -9,6 +9,9 @@ import { fixtureWorkedWith } from './worked-with'
 
 /** Content source backed by local fixtures. Used when CONTENT_SOURCE=fixtures. */
 export const fixtureSource: ContentSource = {
+  async getHeroSky() {
+    return { videoUrl: '/video/sky.mp4', posterUrl: '/video/sky-poster.jpg', endUrl: '/video/sky-end.jpg' }
+  },
   async getAgents() {
     return fixtureAgents
   },

@@ -4,17 +4,14 @@
  * The logo turns from off-white to red as the video plays (src/scripts/sky-hero.ts). Under the logo: the
  * headline, then the hero line and the small-type line.
  *
- * Files, served from public/video/ (not in the repo until Agent A sends them):
- * - sky.mp4: 1920×1080, silent, about 14 s. The same file serves desktop and phones (object-fit: cover).
- * - sky-poster.jpg: the first frame, shown until the video can play.
- * - sky-end.jpg: the last frame, shown instead of the video when the visitor prefers reduced motion.
- * Video: Pexels clip 5837931.
+ * The video (1920×1080, silent, about 14 s), its first frame and its last frame are Contentful assets
+ * (see getHeroSky). One file serves desktop and phones (object-fit: cover). The last frame is shown
+ * instead of the video when the visitor prefers reduced motion. Without the assets the logo shows alone.
  */
+import { getHeroSky } from '../lib/content'
 import Wordmark from './Wordmark.astro'
 
-const SKY = '/video/sky.mp4'
-const POSTER = '/video/sky-poster.jpg'
-const END = '/video/sky-end.jpg'
+const sky = await getHeroSky()
 ---
 
 <section
@@ -24,19 +21,30 @@ const END = '/video/sky-end.jpg'
   aria-labelledby="hero-heading"
   class="sky-hero relative isolate flex min-h-[calc(100svh-5rem)] flex-col justify-end overflow-hidden md:min-h-[calc(100svh-6rem)]"
 >
-  <video
-    data-sky-video
-    class="absolute inset-0 -z-20 h-full w-full object-cover object-center"
-    muted
-    playsinline
-    preload="metadata"
-    poster={POSTER}
-    aria-hidden="true"
-    tabindex="-1"
-  >
-    <source src={SKY} type="video/mp4" />
-  </video>
-  <div data-sky-still aria-hidden="true" class="absolute inset-0 -z-20 hidden bg-cover bg-center" style={`background-image: url('${END}')`}></div>
+  {
+    sky && (
+      <>
+        <video
+          data-sky-video
+          class="absolute inset-0 -z-20 h-full w-full object-cover object-center"
+          muted
+          playsinline
+          preload="metadata"
+          poster={sky.posterUrl}
+          aria-hidden="true"
+          tabindex="-1"
+        >
+          <source src={sky.videoUrl} type="video/mp4" />
+        </video>
+        <div
+          data-sky-still
+          aria-hidden="true"
+          class="absolute inset-0 -z-20 hidden bg-cover bg-center"
+          style={`background-image: url('${sky.endUrl}')`}
+        />
+      </>
+    )
+  }
   <div aria-hidden="true" class="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-gradient-to-t from-black/70 to-transparent"></div>
 
   <div class="container-site pb-section pt-section">
