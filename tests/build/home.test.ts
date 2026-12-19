@@ -159,7 +159,7 @@ describe('/', () => {
   it('links "Now playing: Agent A Radio" in the footer to the Apple Music playlist', () => {
     const link = page('footer a').filter((_, el) => /Now playing: Agent A Radio/.test(page(el).text()))
     expect(link).toHaveLength(1)
-    expect(link.attr('href')).toBe('https://music.apple.com/us/playlist/agent-a-radio/pl.u-leyl82AUj8Kj3m')
+    expect(link.attr('href')).toBe('https://music.apple.com/us/playlist/agent-a-radio/pl.u-vxy6Dz5tzrqz6J')
   })
 
   it('places Photo section breaks between blocks', () => {
