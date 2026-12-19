@@ -23,8 +23,8 @@ describe('/work', () => {
   })
 
   it('opens with the intro under the heading, then a lead-in line above the grid', () => {
-    expect(page('[data-work-intro]').text().trim()).toMatch(/^We’ve been at this since 2010\./)
-    expect(page('[data-work-lead-in]').text().trim()).toBe('Here’s some of our more recent work.')
+    expect(page('[data-work-intro]').text().trim()).toMatch(/^We’ve been at this since 2010, and/)
+    expect(page('[data-work-lead-in]').text().trim()).toBe('Dive deeper into our work below.')
   })
 
   it('lists only the featured Case Study cards, in sort order', () => {

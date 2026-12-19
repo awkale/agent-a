@@ -16,6 +16,18 @@ const BANDS = ['stone', 'ink', 'paper'] as const
     </h1>
   </Section>
 
+  <Section data-approach-intro aria-label="Introduction" class="pt-0 md:pt-0">
+    <div class="text-lead max-w-4xl space-y-6">
+      <p>
+        Sameness is everywhere. So is skepticism. We help brands find a clear sense of who they are, earn a place that matters to people and to culture, and create a world that’s unmistakably theirs.
+      </p>
+      <p>
+        That means defining what the brand stands for, how it behaves, where it shows up and who it’s truly for. Then we bring it to life with work people choose to spend time with, from films and series to experiences and cultural partnerships. Work that adds to people’s lives instead of interrupting them.
+      </p>
+      <p>Bring us in for the strategy, or for everything from first insight to finished work.</p>
+    </div>
+  </Section>
+
   <ol>
     {APPROACH.map((step, i) => (
       <Section as="li" theme={BANDS[i % BANDS.length]} data-pillar>
