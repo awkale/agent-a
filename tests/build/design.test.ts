@@ -58,6 +58,7 @@ describe('footer', () => {
 
   it('links to LinkedIn in a new tab, saying so', () => {
     const link = footer.find('a[href*="linkedin.com"]')
+    expect(link.attr('href')).toBe('https://www.linkedin.com/company/agent-a-llc/')
     expect(link.attr('target')).toBe('_blank')
     expect(link.attr('rel')).toContain('noopener')
     expect(link.text()).toMatch(/opens in a new tab/i)
