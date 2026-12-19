@@ -23,6 +23,18 @@ describe('legacy Gatsby URLs', () => {
   })
 })
 
+describe('renamed Case Study URLs', () => {
+  it.each([
+    ['/work/sev-laser-insights-strategy', '/work/sev-skin-insights-strategy/'],
+    ['/work/suntory-global-spirits-insights-strategy', '/work/jim-beam-insights-strategy/'],
+  ])('%s redirects permanently to %s', (from, to) => {
+    for (const path of [from, `${from}/`]) {
+      const rule = config.redirects?.find((r) => r.from === path)
+      expect(rule, path).toEqual({ from: path, to, status: 301 })
+    }
+  })
+})
+
 describe('response headers', () => {
   it('sends baseline security headers on every page', () => {
     const all = config.headers?.find((h) => h.for === '/*')

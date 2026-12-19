@@ -23,8 +23,8 @@ describe('/work', () => {
   })
 
   it('opens with the intro under the heading, then a lead-in line above the grid', () => {
-    expect(page('[data-work-intro]').text().trim()).toMatch(/^We’ve been at this since 2010\./)
-    expect(page('[data-work-lead-in]').text().trim()).toBe('Here’s some of our more recent work.')
+    expect(page('[data-work-intro]').text().trim()).toMatch(/^We’ve been at this since 2010, and/)
+    expect(page('[data-work-lead-in]').text().trim()).toBe('Dive deeper into our work below.')
   })
 
   it('lists only the featured Case Study cards, in sort order', () => {
@@ -32,11 +32,10 @@ describe('/work', () => {
     expect(titles).toEqual(['Launching Northwind Reserve', 'Northwind Spritz'])
   })
 
-  it('makes the first card the lead card, with its result', () => {
-    const lead = page('[data-lead-card]')
-    expect(lead).toHaveLength(1)
-    expect(lead.is(cards.first())).toBe(true)
-    expect(lead.find('[data-result]').text().trim()).toBe(reserve.result)
+  it('shows every card at the same size, with the result where there is one', () => {
+    expect(page('[data-lead-card]')).toHaveLength(0)
+    expect(cards.filter('.md\\:col-span-2')).toHaveLength(0)
+    expect(cards.first().find('[data-result]').text().trim()).toBe(reserve.result)
     expect(cards.last().find('[data-result]')).toHaveLength(0)
   })
 

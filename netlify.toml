@@ -31,6 +31,27 @@ from = "/agents/"
 to = "/team/"
 status = 301
 
+# Renamed Case Studies: keep the old addresses working.
+[[redirects]]
+from = "/work/sev-laser-insights-strategy"
+to = "/work/sev-skin-insights-strategy/"
+status = 301
+
+[[redirects]]
+from = "/work/sev-laser-insights-strategy/"
+to = "/work/sev-skin-insights-strategy/"
+status = 301
+
+[[redirects]]
+from = "/work/suntory-global-spirits-insights-strategy"
+to = "/work/jim-beam-insights-strategy/"
+status = 301
+
+[[redirects]]
+from = "/work/suntory-global-spirits-insights-strategy/"
+to = "/work/jim-beam-insights-strategy/"
+status = 301
+
 [[headers]]
 for = "/*"
 [headers.values]

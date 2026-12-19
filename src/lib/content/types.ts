@@ -175,7 +175,19 @@ export interface Testimonial {
 }
 
 /** Everything a content source must provide. Add a read here, then to each source. */
+/** The homepage hero's video and its two frames (Contentful assets, so editors can swap the clip). */
+export interface HeroSky {
+  /** The silent video, played once. */
+  videoUrl: string
+  /** First frame, shown until the video can play. */
+  posterUrl: string
+  /** Last frame, shown instead of the video for visitors who prefer reduced motion. */
+  endUrl: string
+}
+
 export interface ContentSource {
+  /** The homepage hero video, or undefined if its assets are not there. */
+  getHeroSky(): Promise<HeroSky | undefined>
   /** All Agents, in the editor-defined order. */
   getAgents(): Promise<Agent[]>
   /** All Pillars, in the editor-defined order, numbered from 1. */

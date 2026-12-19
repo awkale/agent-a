@@ -16,7 +16,7 @@ export const GA4_MEASUREMENT_ID = 'G-6XMGKXDJC9'
 
 export const NAV_LINKS = [
   { href: '/work', label: 'Work' },
-  { href: '/team', label: 'Team' },
   { href: '/approach', label: 'Approach' },
+  { href: '/team', label: 'Team' },
   { href: '/contact', label: 'Contact' },
 ] as const

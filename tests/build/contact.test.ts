@@ -6,6 +6,10 @@ import { loadPage, readDistFile } from './dist'
 // must be in the static output, not added at runtime.
 describe('/contact', () => {
   const page = loadPage('/contact')
+
+  it('promises a reply within two business days', () => {
+    expect(page('[data-reply-time]').text().trim()).toBe('We reply within two business days.')
+  })
   const form = page('form[name="contact"]')
 
   it('renders a Netlify form', () => {

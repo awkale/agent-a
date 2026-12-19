@@ -16,7 +16,8 @@ export interface ApproachStep {
 export const APPROACH: readonly ApproachStep[] = [
   {
     name: 'Research',
-    summary: 'Qual and quant research with your fans, category buyers and cultural experts.',
+    summary:
+      'From digging into what already exists to engaging with the people who buy you, those who don’t but should, and the experts who can see what’s coming.',
     lead: 'Qualitative and quantitative research with your fans, category buyers and cultural experts, to uncover:',
     list: [
       'The cultural shifts that matter',
@@ -24,16 +25,16 @@ export const APPROACH: readonly ApproachStep[] = [
       'The tensions in people’s lives',
       'What makes your brand unique',
     ],
-    note: 'From in-home interviews and journals to national surveys.',
+    note: 'From in-home interviews, journals and focus groups to national surveys.',
   },
   {
     name: 'Strategy',
-    summary: 'A blueprint for your brand’s role, its world and how it shows up in the way we live.',
+    summary: 'A blueprint for your brand’s ownable role, its distinct world and how it shows up in the way we live.',
     lead: 'Turning those insights into a blueprint that distills:',
     list: [
-      'Your brand’s role in people’s lives, communities and culture',
-      'Its world, attitude, behavior and cues',
-      'How and where it shows up in the way we live',
+      'Your brand’s ownable role in people’s lives, communities and culture',
+      'Its distinct world, attitude, behavior and cues',
+      'How and where it shows up in the way we live, beyond what’s expected in the category',
     ],
   },
   {

@@ -21,7 +21,7 @@ describe('/', () => {
     const hero = section('hero')
 
     it('states what Agent A is', () => {
-      expect(hero.find('h1').text()).toMatch(/We’re Agent A\. We help brands matter\./)
+      expect(hero.find('h1').text()).toBe('We help brands matter to people and in culture.')
     })
 
     it('follows the headline with the hero line, then the small-type line', () => {
@@ -159,7 +159,7 @@ describe('/', () => {
   it('links "Now playing: Agent A Radio" in the footer to the Apple Music playlist', () => {
     const link = page('footer a').filter((_, el) => /Now playing: Agent A Radio/.test(page(el).text()))
     expect(link).toHaveLength(1)
-    expect(link.attr('href')).toBe('https://music.apple.com/us/playlist/agent-a-radio/pl.u-leyl82AUj8Kj3m')
+    expect(link.attr('href')).toBe('https://music.apple.com/us/playlist/agent-a-radio/pl.u-vxy6Dz5tzrqz6J')
   })
 
   it('places Photo section breaks between blocks', () => {

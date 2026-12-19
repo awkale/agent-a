@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { allPages, distFileExists, loadPage, readDistFile } from './dist'
 
 const SITE = 'https://www.agent-a-ny.com'
-const NAV_LABELS = ['Work', 'Team', 'Approach', 'Contact']
+const NAV_LABELS = ['Work', 'Approach', 'Team', 'Contact']
 
 describe('every page', () => {
   const pages = allPages()

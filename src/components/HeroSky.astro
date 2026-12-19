@@ -1,0 +1,96 @@
+---
+/**
+ * The homepage hero: a night-sky video plays once behind the Agent A logo, then holds on its last frame.
+ * The logo turns from off-white to red as the video plays (src/scripts/sky-hero.ts). Under the logo: the
+ * headline, then the hero line and the small-type line.
+ *
+ * The video (1920×1080, silent, about 14 s), its first frame and its last frame are Contentful assets
+ * (see getHeroSky). One file serves desktop and phones (object-fit: cover). The last frame is shown
+ * instead of the video when the visitor prefers reduced motion. Without the assets the logo shows alone.
+ */
+import { getHeroSky } from '../lib/content'
+import Wordmark from './Wordmark.astro'
+
+const sky = await getHeroSky()
+---
+
+<section
+  data-theme="ink"
+  data-section="hero"
+  data-sky-hero
+  aria-labelledby="hero-heading"
+  class="sky-hero relative isolate flex min-h-[calc(100svh-5rem)] flex-col justify-end overflow-hidden md:min-h-[calc(100svh-6rem)]"
+>
+  {
+    sky && (
+      <>
+        <video
+          data-sky-video
+          class="absolute inset-0 -z-20 h-full w-full object-cover object-center"
+          muted
+          playsinline
+          preload="metadata"
+          poster={sky.posterUrl}
+          aria-hidden="true"
+          tabindex="-1"
+        >
+          <source src={sky.videoUrl} type="video/mp4" />
+        </video>
+        <div
+          data-sky-still
+          aria-hidden="true"
+          class="absolute inset-0 -z-20 hidden bg-cover bg-center"
+          style={`background-image: url('${sky.endUrl}')`}
+        />
+      </>
+    )
+  }
+  <div aria-hidden="true" class="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-gradient-to-t from-black/70 to-transparent"></div>
+
+  <div class="container-site pb-section pt-section">
+    <Wordmark class="sky-logo block w-full" />
+    <h1 id="hero-heading" class="text-headline mt-12 max-w-5xl">We help brands matter to people and in culture.</h1>
+    <p data-hero-line class="text-lead mt-10 max-w-3xl">
+      Strategists. Creatives. Producers. One team turning cultural and consumer insight into growth.
+    </p>
+    <p data-hero-small class="mt-4 text-sm opacity-80">Born in Brooklyn in 2010. Global reach.</p>
+    <button
+      type="button"
+      data-sky-replay
+      class="text-eyebrow link-underline sky-replay mt-10 cursor-pointer"
+    >
+      Replay video
+    </button>
+  </div>
+</section>
+
+<script>
+  import { motionAllowed } from '../scripts/motion-allowed'
+  import { initSkyHero } from '../scripts/sky-hero'
+
+  document.querySelectorAll<HTMLElement>('[data-sky-hero]').forEach((hero) => {
+    initSkyHero(hero, !motionAllowed(window.matchMedia.bind(window)))
+  })
+</script>
+
+<style>
+  .sky-hero {
+    --sky-logo: #f2efe8;
+  }
+  .sky-logo {
+    color: var(--sky-logo);
+  }
+  /* Reduced motion: no video, the last frame, and the logo already red. */
+  @media (prefers-reduced-motion: reduce) {
+    .sky-hero {
+      --sky-logo: #e5242b;
+    }
+    .sky-hero [data-sky-video],
+    .sky-replay {
+      display: none;
+    }
+    .sky-hero [data-sky-still] {
+      display: block;
+    }
+  }
+</style>

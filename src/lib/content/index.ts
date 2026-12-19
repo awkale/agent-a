@@ -11,6 +11,7 @@ import type {
   CaseStudy,
   CaseStudyWithNext,
   ContentSource,
+  HeroSky,
   HomepagePhotos,
   Image,
   LogoWallClient,
@@ -25,6 +26,7 @@ export type {
   CaseStudy,
   CaseStudyWithNext,
   Client,
+  HeroSky,
   HomepagePhotos,
   Image,
   ImageSource,
@@ -54,6 +56,11 @@ function contentSource(): Promise<ContentSource> {
           m.createContentfulSource(m.contentfulSettings(env, { dev: import.meta.env.DEV }))
         )
   return source
+}
+
+/** The homepage hero video and its frames; undefined when they are missing (the hero then shows the logo alone). */
+export async function getHeroSky(): Promise<HeroSky | undefined> {
+  return (await contentSource()).getHeroSky()
 }
 
 /** All Agents, in the editor-defined order. */

@@ -26,7 +26,7 @@ describe('/approach', () => {
   it('puts the small-type line under the Research list only', () => {
     const notes = page('[data-approach-note]')
     expect(notes).toHaveLength(1)
-    expect(notes.text().trim()).toBe('From in-home interviews and journals to national surveys.')
+    expect(notes.text().trim()).toBe('From in-home interviews, journals and focus groups to national surveys.')
     expect(steps.eq(0).find('[data-approach-note]')).toHaveLength(1)
   })
 
