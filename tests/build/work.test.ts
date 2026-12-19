@@ -32,11 +32,10 @@ describe('/work', () => {
     expect(titles).toEqual(['Launching Northwind Reserve', 'Northwind Spritz'])
   })
 
-  it('makes the first card the lead card, with its result', () => {
-    const lead = page('[data-lead-card]')
-    expect(lead).toHaveLength(1)
-    expect(lead.is(cards.first())).toBe(true)
-    expect(lead.find('[data-result]').text().trim()).toBe(reserve.result)
+  it('shows every card at the same size, with the result where there is one', () => {
+    expect(page('[data-lead-card]')).toHaveLength(0)
+    expect(cards.filter('.md\\:col-span-2')).toHaveLength(0)
+    expect(cards.first().find('[data-result]').text().trim()).toBe(reserve.result)
     expect(cards.last().find('[data-result]')).toHaveLength(0)
   })
 

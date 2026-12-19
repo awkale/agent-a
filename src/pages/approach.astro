@@ -37,10 +37,10 @@ const BANDS = ['stone', 'ink', 'paper'] as const
           </span>
           <h2 class="text-headline mt-8 uppercase">{step.name}</h2>
           <p class="text-lead mt-12 max-w-4xl">{step.lead}</p>
-          <ul data-approach-list class="text-title mt-10 max-w-4xl space-y-3">
+          <ul data-approach-list class="text-title border-accent mt-12 ml-1 max-w-5xl space-y-6 text-pretty border-l-2 pl-8 md:ml-4 md:pl-12">
             {step.list.map((item) => <li>{item}</li>)}
           </ul>
-          {step.note && <p data-approach-note class="text-subtle mt-8 text-sm">{step.note}</p>}
+          {step.note && <p data-approach-note class="text-subtle mt-10 max-w-3xl text-lg md:text-xl">{step.note}</p>}
         </div>
       </Section>
     ))}

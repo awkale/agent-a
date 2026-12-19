@@ -36,38 +36,30 @@ const PANELS = ['bg-red text-paper', 'bg-stone text-ink', 'bg-paper text-ink'] a
     ) : (
       <div class="mt-12 grid gap-x-8 gap-y-16 md:mt-16 md:grid-cols-2 lg:grid-cols-3">
         {caseStudies.map((caseStudy, i) => {
-          const lead = i === 0
           return (
-            <article
-              data-reveal
-              data-lead-card={lead ? '' : undefined}
-              class:list={['group relative flex flex-col', lead && 'md:col-span-2']}
-            >
+            <article data-reveal class="group relative flex flex-col">
               <CaseStudyMedia
                 media={caseStudy.heroMedia}
                 still
-                sizes={lead ? '(min-width: 1024px) 62vw, 100vw' : '(min-width: 1024px) 30vw, (min-width: 768px) 45vw, 100vw'}
-                class:list={[
-                  'mb-8 w-full object-cover grayscale motion-safe:transition-[filter] motion-safe:duration-700 group-hover:grayscale-0',
-                  lead ? 'aspect-[16/10]' : 'aspect-[4/3]',
-                ]}
+                sizes="(min-width: 1024px) 30vw, (min-width: 768px) 45vw, 100vw"
+                class="mb-8 aspect-[4/3] w-full object-cover grayscale motion-safe:transition-[filter] motion-safe:duration-700 group-hover:grayscale-0"
               >
                 <div
                   slot="fallback"
                   aria-hidden="true"
-                  class:list={['mb-8 flex items-end p-8', lead ? 'aspect-[16/10]' : 'aspect-[4/3]', PANELS[i % PANELS.length]]}
+                  class:list={['mb-8 flex aspect-[4/3] items-end p-8', PANELS[i % PANELS.length]]}
                 >
                   <span class="text-headline">{caseStudy.client.name}</span>
                 </div>
               </CaseStudyMedia>
               <p class="text-eyebrow text-subtle">{caseStudy.client.name}</p>
-              <h2 class:list={[lead ? 'text-headline' : 'text-title', 'mt-3']}>
+              <h2 class="text-title mt-3">
                 <a href={`/work/${caseStudy.slug}/`} class="link-underline after:absolute after:inset-0">
                   {caseStudy.title}
                 </a>
               </h2>
               {caseStudy.result && (
-                <p data-result class:list={['mt-4', lead ? 'text-lead' : 'text-lg']}>{caseStudy.result}</p>
+                <p data-result class="mt-4 text-lg">{caseStudy.result}</p>
               )}
               {caseStudy.capabilities.length > 0 && (
                 <ul data-capabilities class="mt-5 flex flex-wrap gap-2 text-sm">
