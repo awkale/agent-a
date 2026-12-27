@@ -1,5 +1,5 @@
 /**
- * The homepage sky hero: the Agent A logo sits over a night-sky video, off-white at first,
+ * The homepage sky hero: the Agent A logo sits over a subway video, off-white at first,
  * and shifts to red between SKY_COLOR_START and SKY_COLOR_END seconds of the video.
  */
 export const SKY_COLOR_START = 3.5

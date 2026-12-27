@@ -142,9 +142,9 @@ function byOrder(a: { fields: { order?: number } }, b: { fields: { order?: numbe
  * same asset (Contentful keeps the id), so a new video needs no code change.
  */
 const HERO_SKY_ASSETS = {
-  video: '44l2KVXlWKDmfeIE2wSNKE',
-  poster: '70wzQzCWjGLhEZ3TToGojd',
-  end: '2iCRe1emFvKV7ABZndSA6B',
+  video: 'gZGofi0md4FdI2EpDf0Wo',
+  poster: '3bMi6aB2ozPWaR14aZP9pF',
+  end: '5fyNYuLWPLI89pzfprHxP1',
 }
 
 export interface ContentfulSettings {

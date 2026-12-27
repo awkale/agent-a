@@ -12,13 +12,18 @@ interface Props {
 
 const { theme } = Astro.props
 const current = Astro.url.pathname.replace(/\/$/, '') || '/'
+// White block (letters cut out) on dark bands, red block (white letters) on light ones, so it shows on both.
+const logo =
+  theme === 'ink' || theme === 'red'
+    ? { src: '/images/agent-a-logo-white.svg', width: 790, height: 342 }
+    : { src: '/images/agent-a-logo-red.png', width: 701, height: 305 }
 const isCurrent = (href: string) => current === href || current.startsWith(`${href}/`)
 ---
 
 <header data-site-header data-theme={theme} data-nav-state="top" class="site-header sticky top-0 z-40">
   <nav aria-label="Main" class="container-site font-brand flex h-20 items-center justify-between md:h-24">
     <a href="/" class="shrink-0">
-      <img src="/images/agent-a-logo-red.png" alt="Agent A home" width="701" height="305" class="h-8 w-auto md:h-10" />
+      <img src={logo.src} alt="Agent A home" width={logo.width} height={logo.height} class="h-8 w-auto md:h-10" />
     </a>
 
     <ul class="hidden gap-10 text-lg sm:flex">

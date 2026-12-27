@@ -1,10 +1,10 @@
 ---
 /**
- * The homepage hero: a night-sky video plays once behind the Agent A logo, then holds on its last frame.
+ * The homepage hero: a black-and-white subway video plays once behind the Agent A logo, then holds on its last frame.
  * The logo turns from off-white to red as the video plays (src/scripts/sky-hero.ts). Under the logo: the
  * headline, then the hero line and the small-type line.
  *
- * The video (1920×1080, silent, about 14 s), its first frame and its last frame are Contentful assets
+ * The video (1920×1080, silent, 10 s), its first frame and its last frame are Contentful assets
  * (see getHeroSky). One file serves desktop and phones (object-fit: cover). The last frame is shown
  * instead of the video when the visitor prefers reduced motion. Without the assets the logo shows alone.
  */
@@ -45,11 +45,12 @@ const sky = await getHeroSky()
       </>
     )
   }
-  <div aria-hidden="true" class="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-gradient-to-t from-black/70 to-transparent"></div>
+  <div aria-hidden="true" class="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/50 to-black/25"></div>
 
-  <div class="container-site pb-section pt-section">
-    <Wordmark class="sky-logo block w-full" />
-    <h1 id="hero-heading" class="text-headline mt-12 max-w-5xl">We help brands matter to people and in culture.</h1>
+  <div class="container-site pb-section pt-10 md:pt-16">
+    <Wordmark copyright={false} class="sky-logo block w-full" />
+    <p data-hero-label class="text-eyebrow mt-12">Agent A · Brand studio</p>
+    <h1 id="hero-heading" class="text-headline mt-4 max-w-5xl">We help brands matter to people and in culture.</h1>
     <p data-hero-line class="text-lead mt-10 max-w-3xl">
       Strategists. Creatives. Producers. One team turning cultural and consumer insight into growth.
     </p>
