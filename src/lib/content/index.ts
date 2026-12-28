@@ -8,6 +8,7 @@
  */
 import type {
   Agent,
+  ApproachFilm,
   CaseStudy,
   CaseStudyWithNext,
   ContentSource,
@@ -23,6 +24,7 @@ import type {
 
 export type {
   Agent,
+  ApproachFilm,
   CaseStudy,
   CaseStudyWithNext,
   Client,
@@ -61,6 +63,11 @@ function contentSource(): Promise<ContentSource> {
 /** The homepage hero video and its frames; undefined when they are missing (the hero then shows the logo alone). */
 export async function getHeroSky(): Promise<HeroSky | undefined> {
   return (await contentSource()).getHeroSky()
+}
+
+/** The Approach page film and its frames; undefined when they are missing (the page then shows its text on a plain band). */
+export async function getApproachFilm(): Promise<ApproachFilm | undefined> {
+  return (await contentSource()).getApproachFilm()
 }
 
 /** All Agents, in the editor-defined order. */

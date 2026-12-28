@@ -1,0 +1,132 @@
+---
+/**
+ * The Approach page's opening band: the page's text (the slot) over a duotone film, like the homepage hero.
+ * The silent film plays once and holds on its last frame, with a replay button; visitors who prefer reduced
+ * motion get the last frame instead. The duotone is two blend layers over a greyscale video (plain CSS, so it
+ * works in Safari too): out = shadows + (highlights - shadows) x grey. Without the Contentful assets
+ * (see getApproachFilm) the text shows on a plain ink band.
+ */
+import { getApproachFilm } from '../lib/content'
+
+const film = await getApproachFilm()
+---
+
+<section
+  data-theme="ink"
+  data-approach-hero
+  aria-labelledby="approach-heading"
+  class="approach-hero relative isolate flex min-h-[calc(100svh-5rem)] flex-col justify-end overflow-hidden md:min-h-[calc(100svh-6rem)]"
+>
+  {
+    film && (
+      <>
+        <div aria-hidden="true" class="duotone absolute inset-0 -z-20 bg-black">
+          <video
+            data-film-video
+            class="h-full w-full object-cover object-center"
+            muted
+            playsinline
+            preload="auto"
+            poster={film.posterUrl}
+            tabindex="-1"
+          >
+            <source src={film.videoUrl} type="video/mp4" />
+          </video>
+          <div
+            data-film-still
+            class="absolute inset-0 hidden bg-cover bg-center"
+            style={`background-image: url('${film.endUrl}')`}
+          />
+          <div class="duotone-multiply pointer-events-none absolute inset-0" />
+          <div class="duotone-add pointer-events-none absolute inset-0" />
+        </div>
+        <div aria-hidden="true" class="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/60 to-black/30" />
+      </>
+    )
+  }
+  <div class="container-site pt-page pb-section">
+    <slot />
+    {
+      film && (
+        <button type="button" data-film-replay class="text-eyebrow link-underline film-replay mt-10 cursor-pointer">
+          Replay video
+        </button>
+      )
+    }
+  </div>
+</section>
+
+<script>
+  import { motionAllowed } from '../scripts/motion-allowed'
+
+  document.querySelectorAll<HTMLElement>('[data-approach-hero]').forEach((hero) => {
+    const video = hero.querySelector<HTMLVideoElement>('[data-film-video]')
+    if (!video || !motionAllowed(window.matchMedia.bind(window))) return
+    const play = () => video.play().catch(() => undefined)
+    hero.querySelector('[data-film-replay]')?.addEventListener('click', () => {
+      video.currentTime = 0
+      play()
+    })
+    play()
+  })
+</script>
+
+<style is:global>
+  /* Duotone, shadows #5c0700 to highlights #e32400: greyscale video, then x (#e32400 - #5c0700), then + #5c0700. */
+  .approach-hero .duotone {
+    isolation: isolate;
+  }
+  .approach-hero .duotone video {
+    filter: grayscale(1) contrast(1.35);
+  }
+  .approach-hero .duotone-multiply {
+    background: rgb(135, 29, 0);
+    mix-blend-mode: multiply;
+  }
+  .approach-hero .duotone-add {
+    background: #5c0700;
+    mix-blend-mode: plus-lighter;
+  }
+
+  /* Reduced motion: no video, the last frame, no replay. */
+  @media (prefers-reduced-motion: reduce) {
+    .approach-hero [data-film-video],
+    .film-replay {
+      display: none;
+    }
+    .approach-hero [data-film-still] {
+      display: block;
+    }
+  }
+
+  /* The intro: big first paragraph, the rest small beside it under a highlight-colour rule (stacked on phones). */
+  .approach-hero [data-intro-1] {
+    max-width: 56rem;
+    font-size: clamp(1.5rem, 1.05rem + 1.7vw, 2.75rem);
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+  }
+  .approach-hero [data-intro-rest] {
+    margin-top: 1.5rem;
+    padding-left: 1.25rem;
+    border-left: 2px solid #e32400;
+    font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem);
+    line-height: 1.4;
+  }
+  .approach-hero [data-intro-rest] p + p {
+    margin-top: 1.5rem;
+  }
+  @media (min-width: 768px) {
+    .approach-hero [data-approach-intro] {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 4rem;
+      align-items: end;
+      max-width: 80rem;
+    }
+    .approach-hero [data-intro-rest] {
+      margin-top: 0;
+      padding-left: 2rem;
+    }
+  }
+</style>
