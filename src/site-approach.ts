@@ -29,7 +29,8 @@ export const APPROACH: readonly ApproachStep[] = [
   },
   {
     name: 'Strategy',
-    summary: 'A blueprint for your brand’s ownable role, its distinct world and how it shows up in the way we live.',
+    summary:
+      'A blueprint for your brand’s ownable role in our lives, its distinct world and how it shows up day to day.',
     lead: 'Turning those insights into a blueprint that distills:',
     list: [
       'Your brand’s ownable role in people’s lives, communities and culture',

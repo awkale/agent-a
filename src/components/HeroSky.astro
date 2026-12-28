@@ -19,7 +19,7 @@ const sky = await getHeroSky()
   data-section="hero"
   data-sky-hero
   aria-labelledby="hero-heading"
-  class="sky-hero relative isolate flex min-h-[calc(100svh-5rem)] flex-col justify-end overflow-hidden md:min-h-[calc(100svh-6rem)]"
+  class="sky-hero relative isolate flex min-h-[calc(100svh-5rem)] flex-col justify-start overflow-hidden md:min-h-[calc(100svh-6rem)]"
 >
   {
     sky && (
@@ -47,10 +47,10 @@ const sky = await getHeroSky()
   }
   <div aria-hidden="true" class="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/50 to-black/25"></div>
 
-  <div class="container-site pb-section pt-10 md:pt-16">
-    <Wordmark class="sky-logo block w-full" />
-    <p data-hero-label class="text-eyebrow mt-12">Agent A · Brand studio</p>
-    <h1 id="hero-heading" class="text-headline mt-4 max-w-5xl">We help brands matter to people and in culture.</h1>
+  <div class="container-site pb-section pt-24">
+    <Wordmark class="sky-logo block w-3/4 md:w-1/2" />
+    <p data-hero-label class="text-eyebrow mt-12">Brand studio</p>
+    <h1 id="hero-heading" class="text-headline mt-4 max-w-5xl">We help brands matter. To people. To culture.</h1>
     <p data-hero-line class="text-lead mt-10 max-w-3xl">
       Strategists. Creatives. Producers. One team turning cultural and consumer insight into growth.
     </p>

@@ -21,7 +21,7 @@ describe('/', () => {
     const hero = section('hero')
 
     it('states what Agent A is', () => {
-      expect(hero.find('h1').text()).toBe('We help brands matter to people and in culture.')
+      expect(hero.find('h1').text()).toBe('We help brands matter. To people. To culture.')
     })
 
     it('follows the headline with the hero line, then the small-type line', () => {
