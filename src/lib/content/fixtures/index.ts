@@ -12,6 +12,9 @@ export const fixtureSource: ContentSource = {
   async getHeroSky() {
     return { videoUrl: '/video/sky.mp4', posterUrl: '/video/sky-poster.jpg', endUrl: '/video/sky-end.jpg' }
   },
+  async getApproachFilm() {
+    return undefined
+  },
   async getAgents() {
     return fixtureAgents
   },

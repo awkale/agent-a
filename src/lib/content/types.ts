@@ -185,7 +185,12 @@ export interface HeroSky {
   endUrl: string
 }
 
+/** The Approach page's film (Contentful assets): the silent video, its first frame and its last frame. */
+export type ApproachFilm = HeroSky
+
 export interface ContentSource {
+  /** The Approach page film, or undefined if its assets are not there (the page then shows its text on a plain band). */
+  getApproachFilm(): Promise<ApproachFilm | undefined>
   /** The homepage hero video, or undefined if its assets are not there. */
   getHeroSky(): Promise<HeroSky | undefined>
   /** All Agents, in the editor-defined order. */

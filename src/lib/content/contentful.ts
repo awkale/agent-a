@@ -147,6 +147,13 @@ const HERO_SKY_ASSETS = {
   end: '5fyNYuLWPLI89pzfprHxP1',
 }
 
+/** The Approach page film's three Contentful assets (silent video, first frame, last frame). */
+const APPROACH_FILM_ASSETS = {
+  video: '35nZgalZlwrRXwKpDP7RfO',
+  poster: '4BQWeaHHNtzND2CpZpHm7s',
+  end: '5fqWds2k5liiUXmHzbc3Pn',
+}
+
 export interface ContentfulSettings {
   spaceId: string | undefined
   /** Content Delivery API token: published content. */
@@ -191,6 +198,20 @@ export function createContentfulSource(env: ContentfulSettings): ContentSource {
       const [videoUrl, posterUrl, endUrl] = [HERO_SKY_ASSETS.video, HERO_SKY_ASSETS.poster, HERO_SKY_ASSETS.end].map(
         url
       )
+      return videoUrl && posterUrl && endUrl ? { videoUrl, posterUrl, endUrl } : undefined
+    },
+
+    async getApproachFilm(): Promise<HeroSky | undefined> {
+      const { items } = await client.getAssets({ 'sys.id[in]': Object.values(APPROACH_FILM_ASSETS), limit: 10 })
+      const url = (id: string): string | undefined => {
+        const file = items.find((asset) => asset.sys.id === id)?.fields.file
+        return file?.url ? `https:${file.url}` : undefined
+      }
+      const [videoUrl, posterUrl, endUrl] = [
+        APPROACH_FILM_ASSETS.video,
+        APPROACH_FILM_ASSETS.poster,
+        APPROACH_FILM_ASSETS.end,
+      ].map(url)
       return videoUrl && posterUrl && endUrl ? { videoUrl, posterUrl, endUrl } : undefined
     },
 
