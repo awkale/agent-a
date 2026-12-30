@@ -492,7 +492,7 @@ function withHeaderPhoto(link: PhotoEntry | undefined): {
   return photo ? { headerPhoto: photo } : {}
 }
 
-const PLACEMENTS: readonly PhotoPlacement[] = ['hero', 'sectionBreak', 'letsTalk', 'none']
+const PLACEMENTS: readonly PhotoPlacement[] = ['hero', 'sectionBreak', 'letsTalk', 'team', 'none']
 
 /** A Photo entry as a domain Photo, or undefined if it is not ready to show. */
 function toPhoto(entry: PhotoEntry): Photo | undefined {

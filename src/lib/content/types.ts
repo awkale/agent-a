@@ -47,9 +47,10 @@ export type PhotoKind = 'studio' | 'atmosphere'
  * - hero: the layered grid at the top
  * - sectionBreak: a full-width break between sections
  * - letsTalk: beside the "Let's talk" call to action
- * - none: not on the homepage (Pillar header Photos are linked from the Pillar)
+ * - team: the full-width band on the Team page (not on the homepage)
+ * - none: not placed (Pillar header Photos are linked from the Pillar)
  */
-export type PhotoPlacement = 'hero' | 'sectionBreak' | 'letsTalk' | 'none'
+export type PhotoPlacement = 'hero' | 'sectionBreak' | 'letsTalk' | 'team' | 'none'
 
 /**
  * A photograph in Agent A's photo treatment (see components/Photo.astro).

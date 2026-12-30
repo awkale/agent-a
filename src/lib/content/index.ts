@@ -168,6 +168,14 @@ export async function getStudioPhotos(): Promise<Photo[]> {
     .slice(0, STUDIO_PHOTOS)
 }
 
+/** The Photo for the band on the Team page: the first one placed there, in placement order; undefined if none. */
+export async function getTeamPhoto(): Promise<Photo | undefined> {
+  const photos = await (await contentSource()).getPhotos()
+  return photos
+    .filter((photo) => photo.placement === 'team')
+    .sort((a, b) => (a.placementOrder ?? Number.MAX_SAFE_INTEGER) - (b.placementOrder ?? Number.MAX_SAFE_INTEGER))[0]
+}
+
 /**
  * The Testimonials for the homepage, oldest first: all published ones once
  * there are at least three, otherwise none (the section is then left out).
