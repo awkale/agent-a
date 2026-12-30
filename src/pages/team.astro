@@ -4,9 +4,9 @@ import Photo from '../components/Photo.astro'
 import Section from '../components/Section.astro'
 import StaggeredText from '../components/StaggeredText.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
-import { getAgents, getStudioPhotos } from '../lib/content'
+import { getAgents, getStudioPhotos, getTeamPhoto } from '../lib/content'
 
-const [agents, studioPhotos] = await Promise.all([getAgents(), getStudioPhotos()])
+const [agents, studioPhotos, teamPhoto] = await Promise.all([getAgents(), getStudioPhotos(), getTeamPhoto()])
 
 // Studio photos sit in a staggered row, each drifting at its own speed.
 const studioLayout = [
@@ -60,6 +60,14 @@ const studioLayout = [
       ))}
     </div>
   </Section>
+
+  {teamPhoto && (
+    <Section aria-label="Team photo">
+      <div data-reveal data-team-photo>
+        <Photo photo={teamPhoto} ratio="3:2" sizes="100vw" />
+      </div>
+    </Section>
+  )}
 
   <Section aria-label="How we work">
     <p data-reveal class="text-lead text-subtle max-w-4xl">

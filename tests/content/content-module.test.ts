@@ -101,6 +101,28 @@ describe('getStudioPhotos', () => {
   })
 })
 
+describe('getTeamPhoto', () => {
+  it('returns the first Photo placed on the Team page, in placement order', async () => {
+    vi.spyOn(fixtureSource, 'getPhotos').mockResolvedValue([
+      placed('home', 'hero', 1),
+      placed('team-late', 'team', 2),
+      placed('team-first', 'team', 1),
+    ])
+    expect((await content.getTeamPhoto())?.id).toBe('team-first')
+  })
+
+  it('is undefined when no Photo is placed on the Team page, so the band is left out', async () => {
+    vi.spyOn(fixtureSource, 'getPhotos').mockResolvedValue([placed('home', 'hero', 1)])
+    expect(await content.getTeamPhoto()).toBeUndefined()
+  })
+
+  it('is not used by the homepage', async () => {
+    vi.spyOn(fixtureSource, 'getPhotos').mockResolvedValue([placed('team', 'team', 1)])
+    const home = await content.getHomepagePhotos()
+    expect([...home.hero, ...home.breaks]).toEqual([])
+  })
+})
+
 describe('pillarLabel', () => {
   it('writes a Pillar’s number with two digits', () => {
     expect(content.pillarLabel({ number: 1 })).toBe('01')

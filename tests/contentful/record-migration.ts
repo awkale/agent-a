@@ -61,6 +61,11 @@ export function recordMigration() {
     }
     types[id] = type
     return recorder(type.props, {
+      editField: (fieldId: string) => {
+        const field = type.fields[fieldId] ?? { id: fieldId }
+        type.fields[fieldId] = field
+        return recorder(field)
+      },
       createField: (fieldId: string) => {
         const field = { id: fieldId }
         type.fields[fieldId] = field
