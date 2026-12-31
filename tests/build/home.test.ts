@@ -139,7 +139,7 @@ describe('/', () => {
         .find('h3')
         .map((_, el) => page(el).text().trim())
         .get()
-      expect(names).toEqual(fixtureAgents.slice(0, 4).map((a) => a.name))
+      expect(names).toEqual(fixtureAgents.slice(0, 5).map((a) => a.name))
       expect(agents.find('img')).toHaveLength(0)
       expect(agents.find('a[href="/team"]')).toHaveLength(1)
     })

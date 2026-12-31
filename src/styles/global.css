@@ -221,3 +221,13 @@
 .link-underline:focus-visible {
   background-size: 100% 2px;
 }
+
+/* A link that stays underlined at rest (touch screens have no hover), thickening on hover. */
+.link-underline.link-rest {
+  background-size: 100% 1px;
+}
+
+.link-underline.link-rest:hover,
+.link-underline.link-rest:focus-visible {
+  background-size: 100% 2px;
+}

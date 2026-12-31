@@ -75,9 +75,9 @@ export async function getAgents(): Promise<Agent[]> {
   return (await contentSource()).getAgents()
 }
 
-const TEASER_AGENTS = 4
+const TEASER_AGENTS = 5
 
-/** The Agents in the homepage teaser: the first four, in the editor-defined order. */
+/** The Agents in the homepage teaser: the first five, in the editor-defined order. */
 export async function getTeaserAgents(): Promise<Agent[]> {
   return (await getAgents()).slice(0, TEASER_AGENTS)
 }
@@ -129,6 +129,42 @@ export async function getLogoWallClients(): Promise<LogoWallClient[]> {
 /** The names in the "Who we've worked with" list, in the editor-defined order. */
 export async function getWorkedWith(): Promise<string[]> {
   return (await contentSource()).getWorkedWith()
+}
+
+/** A word-for-word key for matching names: lowercase, accents and punctuation dropped, words kept. */
+function nameWords(name: string): string[] {
+  return name
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+}
+
+/** Whether one name's words open the other's: "Waterloo" and "Waterloo Sparkling", "Suntory" and "Suntory Global Spirits". */
+function namesMatch(a: string, b: string): boolean {
+  const [x, y] = [nameWords(a), nameWords(b)]
+  if (x.length === 0 || y.length === 0) return false
+  const [short, long] = x.length <= y.length ? [x, y] : [y, x]
+  return short.every((word, i) => word === long[i])
+}
+
+/** A Case Study with something to read beyond its one-line summary. */
+function hasContent(caseStudy: CaseStudy): boolean {
+  return caseStudy.body.length > 0 || caseStudy.gallery.length > 0 || caseStudy.heroMedia !== undefined
+}
+
+/**
+ * The "Who we've worked with" names, each with the page of its Case Study when there is one: the first
+ * (in sort order) whose Client matches the name and that has content beyond its summary. A name with no
+ * such Case Study has no href.
+ */
+export async function getWorkedWithLinks(): Promise<{ name: string; href?: string }[]> {
+  const [names, caseStudies] = await Promise.all([getWorkedWith(), getCaseStudies()])
+  return names.map((name) => {
+    const match = caseStudies.find((caseStudy) => hasContent(caseStudy) && namesMatch(caseStudy.client.name, name))
+    return match ? { name, href: `/work/${match.slug}/` } : { name }
+  })
 }
 
 const HERO_PHOTOS = 6
