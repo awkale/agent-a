@@ -2,8 +2,9 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { fixtureSource } from '../../src/lib/content/fixtures'
 import { fixtureAgents } from '../../src/lib/content/fixtures/agents'
+import { fixtureCaseStudies } from '../../src/lib/content/fixtures/case-studies'
 import { fixturePhotos } from '../../src/lib/content/fixtures/photos'
-import type { Agent, Photo, PhotoPlacement } from '../../src/lib/content/types'
+import type { Agent, CaseStudy, Photo, PhotoPlacement } from '../../src/lib/content/types'
 
 /**
  * The content module's reads (src/lib/content/index.ts), from fixture content.
@@ -77,10 +78,54 @@ describe('getHomepagePhotos', () => {
 })
 
 describe('getTeaserAgents', () => {
-  it('is the first four Agents, in the editor-defined order', async () => {
+  it('is the first five Agents, in the editor-defined order', async () => {
     const agent = (id: string): Agent => ({ ...fixtureAgents[0]!, id })
-    vi.spyOn(fixtureSource, 'getAgents').mockResolvedValue(['a', 'b', 'c', 'd', 'e'].map(agent))
-    expect((await content.getTeaserAgents()).map((a) => a.id)).toEqual(['a', 'b', 'c', 'd'])
+    vi.spyOn(fixtureSource, 'getAgents').mockResolvedValue(['a', 'b', 'c', 'd', 'e', 'f'].map(agent))
+    expect((await content.getTeaserAgents()).map((a) => a.id)).toEqual(['a', 'b', 'c', 'd', 'e'])
+  })
+})
+
+describe('getWorkedWithLinks', () => {
+  const study = (slug: string, client: string, content: Partial<CaseStudy> = {}): CaseStudy => ({
+    ...fixtureCaseStudies[0]!,
+    slug,
+    client: { id: slug, name: client },
+    body: [],
+    gallery: [],
+    heroMedia: undefined,
+    ...content,
+  })
+
+  it('links a name to the first Case Study of its Client that has content, matching names that open alike', async () => {
+    vi.spyOn(fixtureSource, 'getWorkedWith').mockResolvedValue([
+      'Waterloo Sparkling',
+      'Suntory',
+      'Etsy',
+      'Haleon',
+      'Diageo',
+    ])
+    vi.spyOn(fixtureSource, 'getCaseStudies').mockResolvedValue([
+      study('etsy-empty', 'Etsy'),
+      study('waterloo', 'Waterloo', { heroMedia: fixtureCaseStudies[0]!.heroMedia }),
+      study('jim-beam', 'Suntory Global Spirits', { body: fixtureCaseStudies[0]!.body }),
+      study('diageo-empty', 'Diageo'),
+      study('diageo-full', 'Diageo', { body: fixtureCaseStudies[0]!.body }),
+    ])
+    expect(await content.getWorkedWithLinks()).toEqual([
+      { name: 'Waterloo Sparkling', href: '/work/waterloo/' },
+      { name: 'Suntory', href: '/work/jim-beam/' },
+      { name: 'Etsy' },
+      { name: 'Haleon' },
+      { name: 'Diageo', href: '/work/diageo-full/' },
+    ])
+  })
+
+  it('does not match a name that only shares letters with a Client', async () => {
+    vi.spyOn(fixtureSource, 'getWorkedWith').mockResolvedValue(['Sun'])
+    vi.spyOn(fixtureSource, 'getCaseStudies').mockResolvedValue([
+      study('suntory', 'Suntory', { body: fixtureCaseStudies[0]!.body }),
+    ])
+    expect(await content.getWorkedWithLinks()).toEqual([{ name: 'Sun' }])
   })
 })
 
